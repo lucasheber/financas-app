@@ -1,0 +1,12 @@
+{
+  "name": "Finanças — Controle Financeiro Pessoal",
+  "short_name": "Finanças",
+  "description": "Controle financeiro local-first com importação OFX, visão clara de saldo vs dívidas, caixinhas, metas e planos.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#0f172a",
+  "orientation": "portrait-primary",
+  "lang": "pt-BR",
+  "categories": ["finance", "productivity"]
+}

@@ -1,8 +1,33 @@
+import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Receipt, Settings, TrendingDown, Wallet } from 'lucide-react';
+import { ArrowRight, CheckCircle2, AlertTriangle, Receipt, Settings, TrendingDown, Wallet } from 'lucide-react';
+import { db } from '@/db/database';
+import { calculateDashboardSummary } from '@/domain/balances';
 import { formatBRL } from '@/domain/money';
+import { cn } from '@/lib/utils';
 
 export function DashboardPage() {
+  const referenceMonth = new Date().toISOString().slice(0, 7);
+
+  const accounts = useLiveQuery(() => db.accounts.toArray(), []) ?? [];
+  const piggyBanks = useLiveQuery(() => db.piggyBanks.toArray(), []) ?? [];
+  const transactions = useLiveQuery(() => db.transactions.toArray(), []) ?? [];
+  const invoices = useLiveQuery(() => db.invoices.toArray(), []) ?? [];
+  const debts = useLiveQuery(() => db.debts.toArray(), []) ?? [];
+  const recurringExpenses = useLiveQuery(() => db.recurringExpenses.toArray(), []) ?? [];
+
+  const summary = calculateDashboardSummary({
+    accounts,
+    piggyBanks,
+    transactions,
+    invoices,
+    debts,
+    recurringExpenses,
+    referenceMonth,
+  });
+
+  const coversDebts = summary.netImmediateCents >= 0;
+
   return (
     <div className="space-y-6">
       <div className="flex items-start justify-between gap-4">
@@ -32,9 +57,14 @@ export function DashboardPage() {
               <Wallet className="h-4 w-4" />
             </div>
           </div>
-          <p className="mt-2 text-3xl font-extrabold tabular-nums">{formatBRL(0)}</p>
+          <p className="mt-2 text-3xl font-extrabold tabular-nums">
+            {formatBRL(summary.currentBalanceCents)}
+          </p>
           <p className="mt-1 text-xs text-emerald-50/90">
-            Soma das contas habilitadas em Configurações
+            {summary.includedAccountsCount}{' '}
+            {summary.includedAccountsCount === 1 ? 'conta ativa' : 'contas ativas'} no dashboard
+            {summary.includedPiggyBanksCount > 0 &&
+              ` + ${summary.includedPiggyBanksCount} caixinha(s)`}
           </p>
         </div>
 
@@ -47,11 +77,45 @@ export function DashboardPage() {
               <TrendingDown className="h-4 w-4" />
             </div>
           </div>
-          <p className="mt-2 text-3xl font-extrabold tabular-nums">{formatBRL(0)}</p>
+          <p className="mt-2 text-3xl font-extrabold tabular-nums">
+            {formatBRL(summary.totalDebtsCents)}
+          </p>
           <p className="mt-1 text-xs text-rose-50/90">
-            Faturas + parcelas futuras + empréstimos (exclui fixas/recorrentes)
+            Cartões: {formatBRL(summary.cardDebtsCents)} • Empréstimos:{' '}
+            {formatBRL(summary.loanDebtsCents)}
           </p>
         </div>
+      </section>
+
+      {/* Indicador imediato: Saldo Atual - Dívidas Atuais */}
+      <section
+        className={cn(
+          'flex items-center justify-between gap-4 rounded-2xl border p-4',
+          coversDebts
+            ? 'border-emerald-200 bg-emerald-50/80 text-emerald-900 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200'
+            : 'border-rose-200 bg-rose-50/80 text-rose-900 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200'
+        )}
+      >
+        <div className="flex items-center gap-3">
+          {coversDebts ? (
+            <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+          ) : (
+            <AlertTriangle className="h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400" />
+          )}
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wide">
+              Saldo Atual − Dívidas Atuais
+            </p>
+            <p className="text-xs opacity-85">
+              {coversDebts
+                ? 'Seu saldo atual cobre todas as suas dívidas atuais.'
+                : 'Falta este valor para cobrir todas as suas dívidas atuais.'}
+            </p>
+          </div>
+        </div>
+        <span className="text-lg font-extrabold tabular-nums">
+          {formatBRL(summary.netImmediateCents)}
+        </span>
       </section>
 
       {/* Despesas Mensais */}
@@ -63,31 +127,31 @@ export function DashboardPage() {
             </div>
             <div>
               <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                Despesas Mensais
+                Despesas Mensais ({referenceMonth})
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Gastos do mês atual (variáveis + parcelas do mês + fixas/recorrentes)
+                Fixas/Recorrentes: <strong className="tabular-nums">{formatBRL(summary.monthlyRecurringCents)}</strong>{' '}
+                • Variáveis/Parcelas:{' '}
+                <strong className="tabular-nums">{formatBRL(summary.monthlyVariableCents)}</strong>
               </p>
             </div>
           </div>
           <span className="text-xl font-extrabold tabular-nums text-amber-600 dark:text-amber-400">
-            {formatBRL(0)}
+            {formatBRL(summary.monthlyExpensesCents)}
           </span>
         </div>
       </section>
 
-      {/* Spec pointer */}
+      {/* Atalho rápido */}
       <div className="flex items-center justify-between rounded-2xl border border-dashed border-violet-300 bg-violet-50/60 p-4 text-xs text-slate-600 dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-slate-300">
         <span>
-          Scaffold M0 pronto. Próximo marco:{' '}
-          <strong className="text-violet-700 dark:text-violet-300">M1</strong> (Contas, Caixinhas &
-          Cartões) — veja <code>specs/03-features-dashboard-debts.md</code>.
+          Cadastre suas contas, caixinhas (ex: Nubank) e cartões para ver o painel ganhar vida!
         </span>
         <Link
           to="/contas"
-          className="inline-flex items-center gap-1 font-semibold text-violet-600 hover:underline dark:text-violet-300"
+          className="inline-flex shrink-0 items-center gap-1 font-semibold text-violet-600 hover:underline dark:text-violet-300"
         >
-          Contas <ArrowRight className="h-3.5 w-3.5" />
+          Gerenciar Contas <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </div>
     </div>

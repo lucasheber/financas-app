@@ -1,6 +1,15 @@
-import { Monitor, Moon, Sun } from 'lucide-react';
+import { useState, type ChangeEvent } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { Download, Monitor, Moon, PiggyBank, Sun, Upload, Wallet } from 'lucide-react';
+import { db } from '@/db/database';
 import { useTheme, type ThemePreference } from '@/lib/theme';
 import { cn } from '@/lib/utils';
+import {
+  exportBackupJson,
+  importBackupJson,
+  toggleAccountDashboard,
+  togglePiggyBankDashboard,
+} from '@/services/financeService';
 
 const themeOptions: Array<{ value: ThemePreference; label: string; icon: typeof Sun }> = [
   { value: 'light', label: 'Claro', icon: Sun },
@@ -10,6 +19,43 @@ const themeOptions: Array<{ value: ThemePreference; label: string; icon: typeof 
 
 export function SettingsPage() {
   const { theme, setTheme } = useTheme();
+  const [backupMessage, setBackupMessage] = useState<{
+    kind: 'success' | 'error';
+    text: string;
+  } | null>(null);
+
+  const accounts = useLiveQuery(() => db.accounts.filter((a) => !a.isArchived).toArray(), []) ?? [];
+  const piggyBanks =
+    useLiveQuery(() => db.piggyBanks.filter((p) => !p.isArchived).toArray(), []) ?? [];
+
+  async function handleExportBackup() {
+    const json = await exportBackupJson();
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `financas-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setBackupMessage({ kind: 'success', text: 'Backup JSON exportado com sucesso.' });
+  }
+
+  async function handleImportBackup(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      await importBackupJson(text);
+      setBackupMessage({ kind: 'success', text: 'Backup restaurado com sucesso!' });
+    } catch {
+      setBackupMessage({
+        kind: 'error',
+        text: 'Arquivo de backup inválido ou corrompido. Nenhum dado foi alterado.',
+      });
+    } finally {
+      e.target.value = '';
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -53,18 +99,104 @@ export function SettingsPage() {
         </div>
       </section>
 
-      {/* Contas no Dashboard (Marco M1) */}
-      <section className="rounded-2xl border border-dashed border-slate-300 bg-white p-5 text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-900/40 dark:text-slate-300">
-        <p className="font-semibold text-slate-900 dark:text-slate-100">
-          Contas exibidas no Saldo da Tela Inicial & Backup JSON
+      {/* Contas exibidas no Saldo da Tela Inicial */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900/60">
+        <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+          Contas exibidas no Saldo da Tela Inicial
+        </h2>
+        <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+          Habilite somente as contas (e caixinhas) que você quer somar no Saldo Atual do dashboard.
         </p>
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-          Será habilitado no <strong>Marco M1</strong> conforme{' '}
-          <code className="text-emerald-600 dark:text-emerald-400">
-            specs/03-features-dashboard-debts.md
-          </code>
-          .
+
+        {accounts.length === 0 ? (
+          <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">
+            Nenhuma conta cadastrada ainda. Cadastre em <strong>Contas & Cartões</strong>.
+          </p>
+        ) : (
+          <div className="mt-4 divide-y divide-slate-100 dark:divide-slate-800">
+            {accounts.map((acc) => {
+              const accPiggies = piggyBanks.filter((p) => p.accountId === acc.id);
+              return (
+                <div key={acc.id} className="py-3">
+                  <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3">
+                    <span className="flex items-center gap-2.5 text-sm font-semibold text-slate-800 dark:text-slate-100">
+                      <Wallet className="h-4 w-4 text-emerald-500" />
+                      {acc.name}
+                    </span>
+                    <input
+                      type="checkbox"
+                      checked={acc.showInDashboard}
+                      onChange={(e) => toggleAccountDashboard(acc.id, e.target.checked)}
+                      className="h-5 w-5 rounded accent-emerald-600"
+                    />
+                  </label>
+
+                  {accPiggies.map((pb) => (
+                    <label
+                      key={pb.id}
+                      className="mt-1 flex min-h-11 cursor-pointer items-center justify-between gap-3 pl-7"
+                    >
+                      <span className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300">
+                        <PiggyBank className="h-3.5 w-3.5 text-violet-500" />
+                        {pb.name}
+                      </span>
+                      <input
+                        type="checkbox"
+                        checked={pb.showInDashboard}
+                        onChange={(e) => togglePiggyBankDashboard(pb.id, e.target.checked)}
+                        className="h-5 w-5 rounded accent-violet-600"
+                      />
+                    </label>
+                  ))}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* Backup & Restauração JSON */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900/60">
+        <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+          Backup Local (JSON)
+        </h2>
+        <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+          Seus dados ficam apenas neste dispositivo. Exporte backups periódicos para segurança ou
+          migração.
         </p>
+
+        <div className="mt-4 flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={handleExportBackup}
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 px-4 text-sm font-semibold text-white shadow-sm"
+          >
+            <Download className="h-4 w-4" />
+            Exportar Backup JSON
+          </button>
+
+          <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-800">
+            <Upload className="h-4 w-4" />
+            Restaurar Backup
+            <input
+              type="file"
+              accept="application/json,.json"
+              onChange={handleImportBackup}
+              className="hidden"
+            />
+          </label>
+        </div>
+
+        {backupMessage && (
+          <p
+            className={cn(
+              'mt-3 text-xs font-semibold',
+              backupMessage.kind === 'success' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'
+            )}
+          >
+            {backupMessage.text}
+          </p>
+        )}
       </section>
     </div>
   );

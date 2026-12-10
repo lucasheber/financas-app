@@ -7,6 +7,6 @@ describe('App shell smoke test', () => {
     render(<App />);
     expect(screen.getByText('Saldo Atual')).toBeInTheDocument();
     expect(screen.getByText('Dívidas Atuais (Tudo que Devo)')).toBeInTheDocument();
-    expect(screen.getByText('Despesas Mensais')).toBeInTheDocument();
+    expect(screen.getByText(/Despesas Mensais/i)).toBeInTheDocument();
   });
 });

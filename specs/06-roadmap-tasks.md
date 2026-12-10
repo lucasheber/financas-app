@@ -13,15 +13,15 @@ Cada marco (Milestone) abaixo deve ser desenvolvido seguindo a ordem de dependê
 
 ---
 
-## M1 — Contas, Caixinhas, Cartões, Lançamentos e Configurações
+## M1 — Contas, Caixinhas, Cartões, Lançamentos e Configurações (Concluído)
 **Specs de referência:** `01-domain-model.md`, `03-features-dashboard-debts.md`
-- [ ] CRUD de Contas (`Account`) com flag `showInDashboard`.
-- [ ] CRUD de Caixinhas (`PiggyBank`) vinculadas a uma conta (ex: Nubank → múltiplas caixinhas).
-- [ ] CRUD de Cartões de Crédito (`CreditCard`) com cálculo automático de faturas (`Invoice`) por dia de fechamento/vencimento.
-- [ ] Lançamento manual de transações (`income`, `expense`, `transfer`, `invoice_payment`) com suporte a parcelamento (`splitInstallmentsCents`) e flag `isRecurring`.
-- [ ] CRUD de Despesas Fixas/Recorrentes (`RecurringExpense`).
-- [ ] Tela `/configuracoes` com toggles de `showInDashboard` por conta/caixinha + Export/Import de Backup JSON validado por Zod.
-- [ ] **DoD**: Testes unitários para cálculo de saldo de conta, ciclo de fatura e backup/restore JSON.
+- [x] CRUD de Contas (`Account`) com flag `showInDashboard`.
+- [x] CRUD de Caixinhas (`PiggyBank`) vinculadas a uma conta (ex: Nubank → múltiplas caixinhas).
+- [x] CRUD de Cartões de Crédito (`CreditCard`) com cálculo automático de faturas (`Invoice`) por dia de fechamento/vencimento.
+- [x] Lançamento manual de transações (`income`, `expense`, `transfer`, `invoice_payment`) com suporte a parcelamento (`splitInstallmentsCents`) e flag `isRecurring`.
+- [x] CRUD de Despesas Fixas/Recorrentes (`RecurringExpense`).
+- [x] Tela `/configuracoes` com toggles de `showInDashboard` por conta/caixinha + Export/Import de Backup JSON validado por Zod.
+- [x] **DoD**: Testes unitários para cálculo de saldo de conta, ciclo de fatura e backup/restore JSON.
 
 ---
 

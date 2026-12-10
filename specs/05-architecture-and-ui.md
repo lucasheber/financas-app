@@ -89,11 +89,15 @@ Sem reescrever o código React:
 
 ---
 
-## 4. Diretrizes de Design System & Acessibilidade
-- **Semântica de cores financeiras**:
-  - Saldo / Receitas / Cobertura positiva: `emerald` (verde)
-  - Dívidas / Despesas / Alerta crítico: `rose` (vermelho suave)
-  - Atenção / 80% do orçamento / Fatura fechando: `amber`
-  - Metas / Caixinhas / Planos: `indigo` / `violet`
+## 4. Diretrizes de Design System, Paleta Viva & Tema Claro/Escuro
+- **Suporte nativo a Tema Claro, Escuro e Sistema (`light | dark | system`)**:
+  - Persistido em `localStorage` (`financas-theme`) com sincronização automática da classe `.dark` no `<html>` e da meta tag `<meta name="theme-color">` (para a barra de status do iOS/PWA acompanhar o tema ativo).
+  - Botão de alternância rápida acessível no header mobile e na sidebar desktop, além de seletor completo (*Claro / Escuro / Sistema*) em `/configuracoes`.
+- **Paleta de Cores Vivas (Fintech Moderna)**:
+  - **Saldo / Receitas / Cobertura Positiva**: Esmeralda / Teal vibrante (`emerald-500` / `teal-500`)
+  - **Dívidas / Despesas / Alerta Crítico**: Coral / Rose vibrante (`rose-500` / `pink-500`)
+  - **Metas / Caixinhas / Planos**: Índigo / Violeta elétrico (`indigo-500` / `violet-500`)
+  - **Atenção / Orçamento 80% / Fatura Fechando**: Âmbar / Laranja vivo (`amber-500` / `orange-500`)
+  - **Superfícies**: Claro limpo com alto contraste (`slate-50` + cards `white` com bordas suaves e acentos coloridos) e Escuro rico (`slate-950` + cards `slate-900` com brilhos sutis).
 - **Tipografia tabular**: usar `tabular-nums` em **todos** os valores monetários para alinhamento limpo em listas e cards.
 - **Formatação**: sempre `Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })`.

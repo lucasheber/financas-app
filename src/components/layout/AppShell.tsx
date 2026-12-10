@@ -3,11 +3,14 @@ import {
   CreditCard,
   FileUp,
   LayoutDashboard,
+  Moon,
   Scale,
   Settings,
+  Sun,
   Target,
 } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router-dom';
+import { useTheme } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 
 const desktopNav = [
@@ -29,18 +32,34 @@ const mobileTabNav = [
 ];
 
 export function AppShell() {
+  const { resolvedTheme, toggleTheme } = useTheme();
+  const isDark = resolvedTheme === 'dark';
+
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 md:flex">
+    <div className="min-h-screen bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100 md:flex">
       {/* Desktop Sidebar */}
-      <aside className="hidden w-64 shrink-0 border-r border-slate-800/80 bg-slate-900/60 md:flex md:flex-col">
-        <div className="flex h-16 items-center gap-2.5 border-b border-slate-800/80 px-6">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">
-            <LayoutDashboard className="h-5 w-5" />
+      <aside className="hidden w-64 shrink-0 border-r border-slate-200/80 bg-white dark:border-slate-800/80 dark:bg-slate-900/70 md:flex md:flex-col">
+        <div className="flex h-16 items-center justify-between border-b border-slate-200/80 px-5 dark:border-slate-800/80">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm shadow-emerald-500/30">
+              <LayoutDashboard className="h-5 w-5" />
+            </div>
+            <div>
+              <p className="text-sm font-bold tracking-tight text-slate-900 dark:text-slate-50">
+                Finanças
+              </p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Local-First • SDD</p>
+            </div>
           </div>
-          <div>
-            <p className="text-sm font-semibold tracking-tight text-slate-50">Finanças</p>
-            <p className="text-xs text-slate-400">Local-First • SDD</p>
-          </div>
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={isDark ? 'Mudar para tema claro' : 'Mudar para tema escuro'}
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-amber-300 dark:hover:bg-slate-700"
+          >
+            {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </button>
         </div>
 
         <nav className="flex-1 space-y-1 p-3" aria-label="Navegação principal">
@@ -51,10 +70,10 @@ export function AppShell() {
               end={end}
               className={({ isActive }) =>
                 cn(
-                  'flex min-h-11 items-center gap-3 rounded-xl px-3.5 text-sm font-medium transition-colors',
+                  'flex min-h-11 items-center gap-3 rounded-xl px-3.5 text-sm font-medium transition-all',
                   isActive
-                    ? 'bg-emerald-500/15 text-emerald-300'
-                    : 'text-slate-400 hover:bg-slate-800/70 hover:text-slate-100'
+                    ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-sm shadow-violet-500/25'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-100'
                 )
               }
             >
@@ -68,16 +87,31 @@ export function AppShell() {
       {/* Main Content */}
       <div className="flex min-h-screen flex-1 flex-col">
         {/* Mobile Header (iOS safe-area aware) */}
-        <header className="safe-pt sticky top-0 z-20 flex items-center justify-between border-b border-slate-800/80 bg-slate-950/90 px-4 py-3 backdrop-blur-md md:hidden">
-          <span className="text-base font-semibold tracking-tight">Finanças</span>
+        <header className="safe-pt sticky top-0 z-20 flex items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 py-2.5 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-950/90 md:hidden">
+          <div className="flex items-center gap-2">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 text-white">
+              <LayoutDashboard className="h-4 w-4" />
+            </div>
+            <span className="text-base font-bold tracking-tight">Finanças</span>
+          </div>
           <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={isDark ? 'Mudar para tema claro' : 'Mudar para tema escuro'}
+              className="flex h-11 w-11 items-center justify-center rounded-xl text-slate-600 hover:bg-slate-100 dark:text-amber-300 dark:hover:bg-slate-800"
+            >
+              {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+            </button>
             <NavLink
               to="/planos"
               aria-label="Planos"
               className={({ isActive }) =>
                 cn(
                   'flex h-11 w-11 items-center justify-center rounded-xl transition-colors',
-                  isActive ? 'bg-emerald-500/15 text-emerald-300' : 'text-slate-400'
+                  isActive
+                    ? 'bg-violet-600 text-white'
+                    : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'
                 )
               }
             >
@@ -89,7 +123,9 @@ export function AppShell() {
               className={({ isActive }) =>
                 cn(
                   'flex h-11 w-11 items-center justify-center rounded-xl transition-colors',
-                  isActive ? 'bg-emerald-500/15 text-emerald-300' : 'text-slate-400'
+                  isActive
+                    ? 'bg-violet-600 text-white'
+                    : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'
                 )
               }
             >
@@ -105,7 +141,7 @@ export function AppShell() {
         {/* Mobile Bottom Tab Bar (iOS HIG >= 44px touch targets + safe-area) */}
         <nav
           aria-label="Navegação inferior"
-          className="safe-pb fixed inset-x-0 bottom-0 z-30 border-t border-slate-800/80 bg-slate-950/95 backdrop-blur-md md:hidden"
+          className="safe-pb fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/80 bg-white/95 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-950/95 md:hidden"
         >
           <div className="grid grid-cols-5 px-2 py-1.5">
             {mobileTabNav.map(({ to, label, icon: Icon, end }) => (
@@ -115,8 +151,10 @@ export function AppShell() {
                 end={end}
                 className={({ isActive }) =>
                   cn(
-                    'flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-medium transition-colors',
-                    isActive ? 'text-emerald-400' : 'text-slate-400'
+                    'flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-semibold transition-colors',
+                    isActive
+                      ? 'text-violet-600 dark:text-violet-400'
+                      : 'text-slate-500 dark:text-slate-400'
                   )
                 }
               >

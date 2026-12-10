@@ -1,14 +1,20 @@
 @import "tailwindcss";
 
-@layer base {
-  :root {
-    color-scheme: dark;
-  }
+@custom-variant dark (&:where(.dark, .dark *));
 
+@layer base {
   html,
   body,
   #root {
     min-height: 100%;
+  }
+
+  html {
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
   }
 }
 

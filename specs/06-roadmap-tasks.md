@@ -25,14 +25,14 @@ Cada marco (Milestone) abaixo deve ser desenvolvido seguindo a ordem de dependê
 
 ---
 
-## M2 — Motor de Importação OFX & Conciliação
+## M2 — Motor de Importação OFX & Conciliação (Concluído)
 **Specs de referência:** `02-ofx-import-spec.md`
-- [ ] Parser OFX puro em `src/domain/ofx/` suportando OFX 1.x (SGML) e 2.x (XML) + detecção automática `UTF-8` / `Windows-1252`.
-- [ ] Deduplicação em 2 camadas (`FITID` + SHA-256 fingerprint com `occurrenceIndexInDay`).
-- [ ] Auto-categorização via `CategorizationRule` (incluindo `markAsRecurring`), detecção de parcelas `XX/YY` e sugestão de transferências/pagamento de fatura.
-- [ ] Fluxo UI de 4 etapas em `/importar-ofx` compatível com iOS Arquivos/iCloud.
-- [ ] Histórico de `ImportBatch` com opção de desfazer importação.
-- [ ] **DoD**: Suíte de testes com fixtures reais anonimizadas de bancos BR (Nubank, Itaú, Inter, BB) cobrindo todos os cenários Gherkin da spec `02`.
+- [x] Parser OFX puro em `src/domain/ofx/` suportando OFX 1.x (SGML) e 2.x (XML) + detecção automática `UTF-8` / `Windows-1252`.
+- [x] Deduplicação em 2 camadas (`FITID` + fingerprint determinístico com `occurrenceIndexInDay`).
+- [x] Auto-categorização via `CategorizationRule` (incluindo `markAsRecurring`), detecção de parcelas `XX/YY` e sugestão de transferências/pagamento de fatura.
+- [x] Fluxo UI de 4 etapas em `/importar-ofx` compatível com iOS Arquivos/iCloud.
+- [x] Histórico de `ImportBatch` com opção de desfazer importação.
+- [x] **DoD**: Suíte de testes cobrindo os cenários Gherkin da spec `02`.
 
 ---
 

@@ -1,12 +1,26 @@
+import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, AlertTriangle, Receipt, Settings, TrendingDown, Wallet } from 'lucide-react';
+import {
+  AlertTriangle,
+  ArrowRight,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Receipt,
+  Settings,
+  Target,
+  TrendingDown,
+  Wallet,
+} from 'lucide-react';
 import { db } from '@/db/database';
 import { calculateDashboardSummary } from '@/domain/balances';
+import { projectGoal } from '@/domain/goals';
 import { formatBRL } from '@/domain/money';
 import { cn } from '@/lib/utils';
 
 export function DashboardPage() {
+  const [showDebtBreakdown, setShowDebtBreakdown] = useState(false);
   const referenceMonth = new Date().toISOString().slice(0, 7);
 
   const accounts = useLiveQuery(() => db.accounts.toArray(), []) ?? [];
@@ -15,6 +29,7 @@ export function DashboardPage() {
   const invoices = useLiveQuery(() => db.invoices.toArray(), []) ?? [];
   const debts = useLiveQuery(() => db.debts.toArray(), []) ?? [];
   const recurringExpenses = useLiveQuery(() => db.recurringExpenses.toArray(), []) ?? [];
+  const goals = useLiveQuery(() => db.goals.where('status').equals('active').toArray(), []) ?? [];
 
   const summary = calculateDashboardSummary({
     accounts,
@@ -27,6 +42,7 @@ export function DashboardPage() {
   });
 
   const coversDebts = summary.netImmediateCents >= 0;
+  const activeDebts = debts.filter((d) => d.status === 'active');
 
   return (
     <div className="space-y-6">
@@ -48,7 +64,7 @@ export function DashboardPage() {
         </Link>
       </div>
 
-      {/* Hero: Saldo Atual x Dívidas Atuais (Paleta Viva) */}
+      {/* Hero: Saldo Atual x Dívidas Atuais */}
       <section className="grid gap-4 sm:grid-cols-2">
         <div className="rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 p-5 text-white shadow-lg shadow-emerald-500/20">
           <div className="flex items-center justify-between text-emerald-50">
@@ -68,7 +84,11 @@ export function DashboardPage() {
           </p>
         </div>
 
-        <div className="rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 p-5 text-white shadow-lg shadow-rose-500/20">
+        <button
+          type="button"
+          onClick={() => setShowDebtBreakdown((v) => !v)}
+          className="rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 p-5 text-left text-white shadow-lg shadow-rose-500/20 transition-transform active:scale-[0.99]"
+        >
           <div className="flex items-center justify-between text-rose-50">
             <span className="text-xs font-bold uppercase tracking-wider">
               Dívidas Atuais (Tudo que Devo)
@@ -80,12 +100,56 @@ export function DashboardPage() {
           <p className="mt-2 text-3xl font-extrabold tabular-nums">
             {formatBRL(summary.totalDebtsCents)}
           </p>
-          <p className="mt-1 text-xs text-rose-50/90">
-            Cartões: {formatBRL(summary.cardDebtsCents)} • Empréstimos:{' '}
-            {formatBRL(summary.loanDebtsCents)}
-          </p>
-        </div>
+          <div className="mt-1 flex items-center justify-between text-xs text-rose-50/90">
+            <span>
+              Cartões: {formatBRL(summary.cardDebtsCents)} • Empréstimos:{' '}
+              {formatBRL(summary.loanDebtsCents)}
+            </span>
+            {showDebtBreakdown ? (
+              <ChevronUp className="h-4 w-4" />
+            ) : (
+              <ChevronDown className="h-4 w-4" />
+            )}
+          </div>
+        </button>
       </section>
+
+      {/* Detalhamento clicável das Dívidas Atuais */}
+      {showDebtBreakdown && (
+        <section className="rounded-2xl border border-rose-200 bg-white p-5 shadow-xs dark:border-rose-500/30 dark:bg-slate-900/70">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+              Composição das Dívidas Atuais
+            </h2>
+            <Link
+              to="/dividas"
+              className="text-xs font-semibold text-rose-600 hover:underline dark:text-rose-400"
+            >
+              Ver módulo completo →
+            </Link>
+          </div>
+          <div className="mt-3 space-y-2 text-sm">
+            <div className="flex justify-between">
+              <span className="text-slate-600 dark:text-slate-300">
+                Faturas & Parcelas de Cartão (sem recorrentes)
+              </span>
+              <span className="font-bold tabular-nums text-rose-600 dark:text-rose-400">
+                {formatBRL(summary.cardDebtsCents)}
+              </span>
+            </div>
+            {activeDebts.map((debt) => (
+              <div key={debt.id} className="flex justify-between">
+                <span className="text-slate-600 dark:text-slate-300">
+                  {debt.name} ({debt.creditor})
+                </span>
+                <span className="font-bold tabular-nums text-rose-600 dark:text-rose-400">
+                  {formatBRL(debt.remainingBalanceCents)}
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Indicador imediato: Saldo Atual - Dívidas Atuais */}
       <section
@@ -130,7 +194,8 @@ export function DashboardPage() {
                 Despesas Mensais ({referenceMonth})
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Fixas/Recorrentes: <strong className="tabular-nums">{formatBRL(summary.monthlyRecurringCents)}</strong>{' '}
+                Fixas/Recorrentes:{' '}
+                <strong className="tabular-nums">{formatBRL(summary.monthlyRecurringCents)}</strong>{' '}
                 • Variáveis/Parcelas:{' '}
                 <strong className="tabular-nums">{formatBRL(summary.monthlyVariableCents)}</strong>
               </p>
@@ -142,16 +207,70 @@ export function DashboardPage() {
         </div>
       </section>
 
+      {/* Resumo de Metas / Objetivos */}
+      {goals.length > 0 && (
+        <section className="rounded-2xl border border-violet-200 bg-white p-5 shadow-xs dark:border-violet-500/25 dark:bg-slate-900/70">
+          <div className="flex items-center justify-between">
+            <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-slate-100">
+              <Target className="h-4 w-4 text-violet-500" />
+              Metas em Andamento
+            </h2>
+            <Link
+              to="/investimentos"
+              className="text-xs font-semibold text-violet-600 hover:underline dark:text-violet-400"
+            >
+              Ver todas →
+            </Link>
+          </div>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            {goals.slice(0, 4).map((g) => {
+              const proj = projectGoal({
+                targetAmountCents: g.targetAmountCents,
+                currentAmountCents: g.currentAmountCents,
+                monthlyContributionCents: g.monthlyContributionCents,
+                expectedAnnualReturnBps: g.expectedAnnualReturnBps,
+              });
+              return (
+                <div
+                  key={g.id}
+                  className="rounded-xl border border-slate-100 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950/60"
+                >
+                  <div className="flex justify-between text-xs font-semibold">
+                    <span className="text-slate-800 dark:text-slate-100">{g.name}</span>
+                    <span className="text-violet-600 dark:text-violet-400">
+                      {proj.progressPercent}%
+                    </span>
+                  </div>
+                  <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-violet-500 to-indigo-500"
+                      style={{ width: `${proj.progressPercent}%` }}
+                    />
+                  </div>
+                  <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                    {formatBRL(g.currentAmountCents)} / {formatBRL(g.targetAmountCents)}
+                    {proj.monthsToGoal !== null && proj.monthsToGoal > 0
+                      ? ` • ~${proj.monthsToGoal} meses`
+                      : ''}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       {/* Atalho rápido */}
       <div className="flex items-center justify-between rounded-2xl border border-dashed border-violet-300 bg-violet-50/60 p-4 text-xs text-slate-600 dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-slate-300">
         <span>
-          Cadastre suas contas, caixinhas (ex: Nubank) e cartões para ver o painel ganhar vida!
+          Importe seu extrato OFX ou gerencie suas contas, caixinhas e cartões para manter tudo em
+          dia.
         </span>
         <Link
-          to="/contas"
+          to="/importar-ofx"
           className="inline-flex shrink-0 items-center gap-1 font-semibold text-violet-600 hover:underline dark:text-violet-300"
         >
-          Gerenciar Contas <ArrowRight className="h-3.5 w-3.5" />
+          Importar OFX <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </div>
     </div>

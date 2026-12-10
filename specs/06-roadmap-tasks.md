@@ -36,16 +36,16 @@ Cada marco (Milestone) abaixo deve ser desenvolvido seguindo a ordem de dependê
 
 ---
 
-## M3 — Tela Inicial ("Bater o Olho") & Módulo de Dívidas
+## M3 — Tela Inicial ("Bater o Olho") & Módulo de Dívidas (Concluído)
 **Specs de referência:** `03-features-dashboard-debts.md`
-- [ ] Motor agregador puro (`src/domain/dashboard.ts`) calculando:
+- [x] Motor agregador puro (`src/domain/balances.ts`) calculando:
   - Saldo Atual (apenas `showInDashboard === true`)
   - Dívidas Atuais / Tudo que Devo (faturas + parcelas futuras + `Debt`, **excluindo** `isRecurring`)
   - Saldo Líquido Imediato (`Saldo Atual − Dívidas Atuais`)
   - Despesas Mensais (Fixas/Recorrentes vs. Variáveis/Parcelas)
-- [ ] Construir Tela Inicial (`/`) com Hero comparativo + drawer de detalhamento de dívidas + card de Despesas Mensais.
-- [ ] CRUD completo de Dívidas (`/dividas`) com amortização extra e recálculo automático.
-- [ ] **DoD**: Testes unitários garantindo que despesas recorrentes nunca somam nas Dívidas Atuais e que contas desabilitadas nunca somam no Saldo Atual.
+- [x] Construir Tela Inicial (`/`) com Hero comparativo + detalhamento clicável de dívidas + card de Despesas Mensais.
+- [x] CRUD completo de Dívidas (`/dividas`) com amortização/pagamento de parcela e quitação de faturas.
+- [x] **DoD**: Testes unitários garantindo que despesas recorrentes nunca somam nas Dívidas Atuais e que contas desabilitadas nunca somam no Saldo Atual.
 
 ---
 

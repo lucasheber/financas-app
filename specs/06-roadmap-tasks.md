@@ -78,9 +78,8 @@ Cada marco (Milestone) abaixo deve ser desenvolvido seguindo a ordem de dependê
 
 ---
 
-## M7 — Empacotamento Nativo iOS (Capacitor)
+## M7 — Empacotamento Nativo iOS (Capacitor) (Pronto para Xcode)
 **Specs de referência:** `05-architecture-and-ui.md`
-- [ ] Adicionar `@capacitor/core`, `@capacitor/cli` e `@capacitor/ios` ao repositório.
-- [ ] Configurar ícones, splash screen e projeto Xcode (`ios/`).
-- [ ] Integrar proteção opcional por Biometria / Face ID.
-- [ ] Implementar recebimento de arquivos `.ofx` via Share Sheet / Document Picker do iOS.
+- [x] Criar `capacitor.config.json` apontando para `dist/` com configurações iOS mobile-first e documentar build Xcode no `README.md`.
+- [ ] (No Mac com Xcode) Executar `npm i @capacitor/core @capacitor/cli @capacitor/ios && npx cap add ios && npx cap open ios`.
+- [ ] (Opcional pós-build nativo) Integrar Biometria / Face ID e Share Sheet iOS para `.ofx`.

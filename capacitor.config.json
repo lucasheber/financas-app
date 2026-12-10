@@ -1,0 +1,10 @@
+{
+  "appId": "br.com.financas.app",
+  "appName": "Finanças",
+  "webDir": "dist",
+  "ios": {
+    "contentInset": "automatic",
+    "allowsLinkPreview": false,
+    "preferredContentMode": "mobile"
+  }
+}

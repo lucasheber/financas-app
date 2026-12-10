@@ -58,6 +58,21 @@ npm run build
 
 ---
 
+## Como Empacotar para iOS (PWA & Capacitor / Xcode)
+
+1. **Uso imediato no iPhone (PWA)**: abra a URL do app no Safari do iPhone → *Compartilhar* → *Adicionar à Tela de Início*.
+2. **Build Nativo iOS (App Store / TestFlight via Capacitor)**:
+   O arquivo [`capacitor.config.json`](./capacitor.config.json) já está configurado apontando para `dist/`. Com Xcode instalado no Mac:
+
+```bash
+npm install @capacitor/core @capacitor/cli @capacitor/ios
+npx cap add ios
+npm run build && npx cap sync ios
+npx cap open ios
+```
+
+---
+
 ## Estrutura de Pastas
 
 ```text

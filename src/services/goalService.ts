@@ -1,12 +1,6 @@
 import { db } from '@/db/database';
 import type { Goal, GoalCategory } from '@/domain/types';
-
-function createId(): string {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return crypto.randomUUID();
-  }
-  return `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-}
+import { createId, nowIso } from '@/lib/id';
 
 export async function createGoal(input: {
   name: string;
@@ -20,7 +14,7 @@ export async function createGoal(input: {
   accountId?: string;
   piggyBankId?: string;
 }): Promise<Goal> {
-  const now = new Date().toISOString();
+  const now = nowIso();
   const goal: Goal = {
     id: createId(),
     name: input.name.trim(),
@@ -52,7 +46,7 @@ export async function contributeToGoal(goalId: string, amountCents: number): Pro
     const goal = await db.goals.get(goalId);
     if (!goal) return;
 
-    const now = new Date().toISOString();
+    const now = nowIso();
     const nextCurrent = goal.currentAmountCents + amountCents;
     await db.goals.update(goalId, {
       currentAmountCents: nextCurrent,

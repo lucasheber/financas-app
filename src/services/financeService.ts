@@ -1,5 +1,5 @@
 import { db } from '@/db/database';
-import { addMonthsToIsoDate, resolveInvoicePeriod } from '@/domain/balances';
+import { addMonthsToIsoDate } from '@/domain/balances';
 import { parseBackupJson, type BackupPayload } from '@/domain/backup';
 import { splitInstallmentsCents } from '@/domain/money';
 import type {
@@ -7,23 +7,13 @@ import type {
   AccountType,
   Category,
   CreditCard,
-  Invoice,
   PiggyBank,
   RecurringExpense,
   Transaction,
   TransactionType,
 } from '@/domain/types';
-
-function createId(): string {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return crypto.randomUUID();
-  }
-  return `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-}
-
-function nowIso(): string {
-  return new Date().toISOString();
-}
+import { createId, nowIso } from '@/lib/id';
+import { getOrCreateInvoiceForDate } from './invoiceHelper';
 
 const DEFAULT_CATEGORIES: Category[] = [
   { id: 'cat-food', name: 'Alimentação', kind: 'expense', icon: 'utensils', color: '#f97316' },
@@ -167,34 +157,6 @@ export async function deleteCreditCard(id: string): Promise<void> {
   });
 }
 
-async function getOrCreateInvoice(
-  card: CreditCard,
-  purchaseDate: string
-): Promise<Invoice> {
-  const period = resolveInvoicePeriod(purchaseDate, card.closingDay, card.dueDay);
-  const existing = await db.invoices
-    .where('[creditCardId+referenceMonth]')
-    .equals([card.id, period.referenceMonth])
-    .first();
-
-  if (existing) {
-    return existing;
-  }
-
-  const invoice: Invoice = {
-    id: createId(),
-    creditCardId: card.id,
-    referenceMonth: period.referenceMonth,
-    closingDate: period.closingDate,
-    dueDate: period.dueDate,
-    status: 'open',
-    totalCents: 0,
-    paidCents: 0,
-  };
-  await db.invoices.add(invoice);
-  return invoice;
-}
-
 /* ===========================
  * TRANSAÇÕES MANUAIS & PARCELAS
  * =========================== */
@@ -223,7 +185,7 @@ export async function createManualTransaction(input: {
 
       for (let idx = 0; idx < parts.length; idx++) {
         const installmentDate = addMonthsToIsoDate(input.date, idx);
-        const invoice = await getOrCreateInvoice(card, installmentDate);
+        const invoice = await getOrCreateInvoiceForDate(card, installmentDate);
         const partAmount = parts[idx];
 
         const tx: Transaction = {

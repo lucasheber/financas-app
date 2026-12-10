@@ -1,10 +1,8 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { useLiveQuery } from 'dexie-react-hooks';
 import { CheckCircle2, CreditCard, Plus, Scale, Trash2 } from 'lucide-react';
-import { db } from '@/db/database';
-import { calculateDashboardSummary } from '@/domain/balances';
 import { formatBRL, parseCurrencyToCents } from '@/domain/money';
 import type { DebtType } from '@/domain/types';
+import { useFinanceOverview } from '@/hooks/useFinanceData';
 import {
   createDebt,
   deleteDebt,
@@ -23,15 +21,7 @@ const DEBT_TYPES: Array<{ value: DebtType; label: string }> = [
 ];
 
 export function DebtsPage() {
-  const referenceMonth = new Date().toISOString().slice(0, 7);
-
-  const accounts = useLiveQuery(() => db.accounts.toArray(), []) ?? [];
-  const piggyBanks = useLiveQuery(() => db.piggyBanks.toArray(), []) ?? [];
-  const creditCards = useLiveQuery(() => db.creditCards.toArray(), []) ?? [];
-  const invoices = useLiveQuery(() => db.invoices.toArray(), []) ?? [];
-  const transactions = useLiveQuery(() => db.transactions.toArray(), []) ?? [];
-  const debts = useLiveQuery(() => db.debts.toArray(), []) ?? [];
-  const recurringExpenses = useLiveQuery(() => db.recurringExpenses.toArray(), []) ?? [];
+  const { creditCards, invoices, debts, summary } = useFinanceOverview();
 
   const [sortBy, setSortBy] = useState<SortBy>('interest');
   const [name, setName] = useState('');
@@ -43,20 +33,6 @@ export function DebtsPage() {
   const [totalInstallments, setTotalInstallments] = useState('12');
   const [dueDay, setDueDay] = useState('10');
   const [error, setError] = useState<string | null>(null);
-
-  const summary = useMemo(
-    () =>
-      calculateDashboardSummary({
-        accounts,
-        piggyBanks,
-        transactions,
-        invoices,
-        debts,
-        recurringExpenses,
-        referenceMonth,
-      }),
-    [accounts, piggyBanks, transactions, invoices, debts, recurringExpenses, referenceMonth]
-  );
 
   const sortedActiveDebts = useMemo(() => {
     const active = debts.filter((d) => d.status === 'active');

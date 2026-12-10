@@ -1,10 +1,8 @@
 import { useMemo, useState } from 'react';
-import { useLiveQuery } from 'dexie-react-hooks';
 import { AlertTriangle, Flame, Snowflake, TrendingUp } from 'lucide-react';
-import { db } from '@/db/database';
-import { calculateDashboardSummary } from '@/domain/balances';
 import { formatBRL, parseCurrencyToCents } from '@/domain/money';
 import { comparePayoffStrategies, projectCashflow } from '@/domain/plans';
+import { useFinanceOverview } from '@/hooks/useFinanceData';
 import { cn } from '@/lib/utils';
 
 type PlanTab = 'payoff' | 'cashflow' | 'goals_capacity';
@@ -15,15 +13,13 @@ export function PlansPage() {
   const [monthlyIncome, setMonthlyIncome] = useState('5000,00');
   const [horizon, setHorizon] = useState<3 | 6 | 12>(6);
 
-  const referenceMonth = new Date().toISOString().slice(0, 7);
-
-  const accounts = useLiveQuery(() => db.accounts.toArray(), []) ?? [];
-  const piggyBanks = useLiveQuery(() => db.piggyBanks.toArray(), []) ?? [];
-  const transactions = useLiveQuery(() => db.transactions.toArray(), []) ?? [];
-  const invoices = useLiveQuery(() => db.invoices.toArray(), []) ?? [];
-  const debts = useLiveQuery(() => db.debts.toArray(), []) ?? [];
-  const recurringExpenses = useLiveQuery(() => db.recurringExpenses.toArray(), []) ?? [];
-  const goals = useLiveQuery(() => db.goals.where('status').equals('active').toArray(), []) ?? [];
+  const {
+    invoices,
+    debts,
+    recurringExpenses,
+    activeGoals: goals,
+    summary: dashboardSummary,
+  } = useFinanceOverview();
 
   const extraPaymentCents = useMemo(() => {
     try {
@@ -44,20 +40,6 @@ export function PlansPage() {
   const payoffComparison = useMemo(
     () => comparePayoffStrategies(debts, extraPaymentCents),
     [debts, extraPaymentCents]
-  );
-
-  const dashboardSummary = useMemo(
-    () =>
-      calculateDashboardSummary({
-        accounts,
-        piggyBanks,
-        transactions,
-        invoices,
-        debts,
-        recurringExpenses,
-        referenceMonth,
-      }),
-    [accounts, piggyBanks, transactions, invoices, debts, recurringExpenses, referenceMonth]
   );
 
   const cashflowPoints = useMemo(

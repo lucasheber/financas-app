@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -13,33 +12,14 @@ import {
   TrendingDown,
   Wallet,
 } from 'lucide-react';
-import { db } from '@/db/database';
-import { calculateDashboardSummary } from '@/domain/balances';
 import { projectGoal } from '@/domain/goals';
 import { formatBRL } from '@/domain/money';
+import { useFinanceOverview } from '@/hooks/useFinanceData';
 import { cn } from '@/lib/utils';
 
 export function DashboardPage() {
   const [showDebtBreakdown, setShowDebtBreakdown] = useState(false);
-  const referenceMonth = new Date().toISOString().slice(0, 7);
-
-  const accounts = useLiveQuery(() => db.accounts.toArray(), []) ?? [];
-  const piggyBanks = useLiveQuery(() => db.piggyBanks.toArray(), []) ?? [];
-  const transactions = useLiveQuery(() => db.transactions.toArray(), []) ?? [];
-  const invoices = useLiveQuery(() => db.invoices.toArray(), []) ?? [];
-  const debts = useLiveQuery(() => db.debts.toArray(), []) ?? [];
-  const recurringExpenses = useLiveQuery(() => db.recurringExpenses.toArray(), []) ?? [];
-  const goals = useLiveQuery(() => db.goals.where('status').equals('active').toArray(), []) ?? [];
-
-  const summary = calculateDashboardSummary({
-    accounts,
-    piggyBanks,
-    transactions,
-    invoices,
-    debts,
-    recurringExpenses,
-    referenceMonth,
-  });
+  const { referenceMonth, debts, activeGoals: goals, summary } = useFinanceOverview();
 
   const coversDebts = summary.netImmediateCents >= 0;
   const activeDebts = debts.filter((d) => d.status === 'active');

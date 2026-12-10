@@ -1,14 +1,8 @@
 import { db } from '@/db/database';
-import { resolveInvoicePeriod } from '@/domain/balances';
 import type { ReconciledOfxItem } from '@/domain/ofx/parser';
-import type { ImportBatch, Invoice, Transaction } from '@/domain/types';
-
-function createId(): string {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return crypto.randomUUID();
-  }
-  return `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-}
+import type { ImportBatch, Transaction } from '@/domain/types';
+import { createId, nowIso } from '@/lib/id';
+import { getOrCreateInvoiceForDate } from './invoiceHelper';
 
 export async function commitOfxImport(params: {
   fileName: string;
@@ -17,7 +11,7 @@ export async function commitOfxImport(params: {
   items: ReconciledOfxItem[];
 }): Promise<ImportBatch> {
   const { fileName, targetType, targetId, items } = params;
-  const now = new Date().toISOString();
+  const now = nowIso();
   const batchId = createId();
 
   const selectedItems = items.filter((i) => i.selected);
@@ -50,26 +44,7 @@ export async function commitOfxImport(params: {
         let invoiceId: string | undefined;
 
         if (card && item.suggestedType === 'expense') {
-          const period = resolveInvoicePeriod(item.date, card.closingDay, card.dueDay);
-          let inv = await db.invoices
-            .where('[creditCardId+referenceMonth]')
-            .equals([card.id, period.referenceMonth])
-            .first();
-
-          if (!inv) {
-            inv = {
-              id: createId(),
-              creditCardId: card.id,
-              referenceMonth: period.referenceMonth,
-              closingDate: period.closingDate,
-              dueDate: period.dueDate,
-              status: 'open',
-              totalCents: 0,
-              paidCents: 0,
-            } satisfies Invoice;
-            await db.invoices.add(inv);
-          }
-
+          const inv = await getOrCreateInvoiceForDate(card, item.date);
           invoiceId = inv.id;
           await db.invoices.update(inv.id, {
             totalCents: inv.totalCents + item.amountCents,

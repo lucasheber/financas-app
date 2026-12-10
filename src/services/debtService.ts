@@ -1,12 +1,6 @@
 import { db } from '@/db/database';
 import type { Debt, DebtType } from '@/domain/types';
-
-function createId(): string {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return crypto.randomUUID();
-  }
-  return `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-}
+import { createId, nowIso } from '@/lib/id';
 
 export async function createDebt(input: {
   name: string;
@@ -21,7 +15,7 @@ export async function createDebt(input: {
   dueDay: number;
   notes?: string;
 }): Promise<Debt> {
-  const now = new Date().toISOString();
+  const now = nowIso();
   const debt: Debt = {
     id: createId(),
     name: input.name.trim(),
@@ -60,7 +54,7 @@ export async function registerDebtPayment(
     remainingBalanceCents: nextBalance,
     paidInstallments: nextPaid,
     status: nextBalance === 0 ? 'paid_off' : 'active',
-    updatedAt: new Date().toISOString(),
+    updatedAt: nowIso(),
   });
 }
 

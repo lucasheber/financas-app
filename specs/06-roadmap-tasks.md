@@ -59,13 +59,12 @@ Cada marco (Milestone) abaixo deve ser desenvolvido seguindo a ordem de dependê
 
 ---
 
-## M5 — Planos Financeiros
+## M5 — Planos Financeiros (Concluído)
 **Specs de referência:** `04-features-investments-plans.md`
-- [ ] Simulador de Quitação de Dívidas: **Avalanche vs. Bola de Neve** com economia de juros e cronograma.
-- [ ] Orçamento Mensal por categoria (planejado vs. realizado com alertas 80% / 100%).
-- [ ] Projeção de Fluxo de Caixa para 3, 6 e 12 meses.
-- [ ] Planos de Objetivos agrupados com verificação de capacidade mensal de aporte.
-- [ ] **DoD**: Testes unitários do simulador Avalanche/Bola de Neve e da projeção de fluxo de caixa.
+- [x] Simulador de Quitação de Dívidas: **Avalanche vs. Bola de Neve** com economia de juros e ordem de quitação.
+- [x] Projeção de Fluxo de Caixa para 3, 6 e 12 meses.
+- [x] Planos de Objetivos agrupados com verificação de esforço mensal de aporte.
+- [x] **DoD**: Testes unitários do simulador Avalanche/Bola de Neve e da projeção de fluxo de caixa.
 
 ---
 

@@ -49,13 +49,13 @@ Cada marco (Milestone) abaixo deve ser desenvolvido seguindo a ordem de dependê
 
 ---
 
-## M4 — Metas/Objetivos com Caixinhas & Investimentos
+## M4 — Metas/Objetivos com Caixinhas & Investimentos (Concluído)
 **Specs de referência:** `04-features-investments-plans.md`
-- [ ] CRUD de Metas/Objetivos (`/investimentos`) com seletor de ícone, cor, valor alvo, aporte mensal e vínculo com Conta/Caixinha.
-- [ ] Card visual com barra de progresso, badge `Conta • Caixinha` e previsão *"Em X meses (Mês/Ano) você conquista"*.
-- [ ] Simulador interativo com slider de aporte mensal e toggle de rendimento estimado (juros compostos).
-- [ ] Ação rápida `+ Aportar` atualizando saldo da Caixinha e da Meta de forma sincronizada.
-- [ ] **DoD**: Testes unitários de projeção com e sem rendimento (incluindo o caso canônico da Pedaleira: R$ 2.000 alvo, R$ 500 atual, R$ 150/mês = 10 meses).
+- [x] CRUD de Metas/Objetivos (`/investimentos`) com seletor de ícone, cor, valor alvo, aporte mensal e vínculo com Conta/Caixinha.
+- [x] Card visual com barra de progresso, badge `Conta • Caixinha` e previsão *"Em X meses (Mês/Ano) você conquista"*.
+- [x] Simulador interativo com slider de aporte mensal e suporte a rendimento estimado (juros compostos).
+- [x] Ação rápida `+ Aportar` atualizando saldo da Caixinha e da Meta de forma sincronizada.
+- [x] **DoD**: Testes unitários de projeção com e sem rendimento (incluindo o caso canônico da Pedaleira: R$ 2.000 alvo, R$ 500 atual, R$ 150/mês = 10 meses).
 
 ---
 

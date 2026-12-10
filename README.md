@@ -23,7 +23,7 @@ Toda regra de negócio, contrato de dados e arquitetura nasce primeiro em [`spec
 4. [`specs/03-features-dashboard-debts.md`](./specs/03-features-dashboard-debts.md) — Tela Inicial (*Saldo × Dívidas*), Configurações, Contas/Cartões e Dívidas
 5. [`specs/04-features-investments-plans.md`](./specs/04-features-investments-plans.md) — Metas/Objetivos com Caixinhas e Planos Financeiros
 6. [`specs/05-architecture-and-ui.md`](./specs/05-architecture-and-ui.md) — Arquitetura frontend, Dexie.js e trilha PWA → iOS (Capacitor)
-7. [`specs/06-roadmap-tasks.md`](./specs/06-roadmap-tasks.md) — Roadmap executável (M0 a M6)
+7. [`specs/06-roadmap-tasks.md`](./specs/06-roadmap-tasks.md) — Roadmap executável (M0 a M7)
 
 ---
 

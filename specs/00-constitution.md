@@ -36,6 +36,16 @@ Estes são os princípios arquiteturais e de produto **inegociáveis** do **Fina
 - Todo código em `src/domain/` (cálculos monetários, parser OFX, motor de projeção de metas, simulador Avalanche/Bola de Neve, agregadores de dashboard) deve ser **TypeScript puro**, sem dependência de `window`, `document` ou APIs exclusivas de navegador.
 - A UI segue princípios **Mobile-First e Apple HIG** (alvos de toque >= 44px, Bottom Tab Bar no mobile com `safe-area-inset-bottom`, suporte a PWA e empacotamento direto via `@capacitor/ios`).
 
-## 7. Qualidade & Conventional Commits
+## 7. Qualidade, Arquitetura Limpa & Conventional Commits
 - Toda regra crítica de negócio deve ter testes automatizados em **Vitest** (`src/domain/**/*.test.ts`).
+- **Separação de Camadas**:
+  - `src/domain/`: regras puras, cálculos, validadores Zod e agregadores (zero dependência de React ou Dexie).
+  - `src/services/` & `src/repositories/`: orquestração de casos de uso, persistência atômica (Dexie) e serviços de infraestrutura (backup JSON, importação OFX).
+  - `src/features/*`: componentes de UI enxutos, focados em apresentação e estado de tela, consumindo hooks/services.
+- **Auditoria Profunda Periódica (Review Gate)**: ao final dos marcos principais, revisar explicitamente:
+  1. Violações de princípios (SOLID, Constituição SDD, acoplamento indevido).
+  2. Código duplicado (DRY) e oportunidades de extração de componentes/hooks/services.
+  3. Distribuição de pastas e responsabilidades por domínio.
+  4. Otimizações de performance (memoização, queries indexadas no Dexie, code-splitting de rotas/gráficos, renderizações desnecessárias no mobile/iOS).
+  5. Aplicação pragmática de Design Patterns (Repository, Strategy para Avalanche/Bola de Neve e parsers OFX, Factory/Adapter para fontes de extrato).
 - Commits seguem estritamente **Conventional Commits** (`feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `style`).

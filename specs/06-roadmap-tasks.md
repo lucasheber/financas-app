@@ -69,7 +69,17 @@ Cada marco (Milestone) abaixo deve ser desenvolvido seguindo a ordem de dependê
 
 ---
 
-## M6 — Empacotamento Nativo iOS (Capacitor)
+## M6 — Auditoria Profunda de Código, Arquitetura & Performance
+**Specs de referência:** `00-constitution.md`, `05-architecture-and-ui.md`
+- [ ] Auditar aderência aos princípios da Constituição SDD e SOLID (identificar acoplamentos, god components e vazamento de regra de negócio na UI).
+- [ ] Mapear e eliminar códigos duplicados (extração de hooks, services, repositories e componentes reutilizáveis).
+- [ ] Revisar distribuição de camadas (`domain/`, `repositories/`, `services/`, `features/`) e aplicar Design Patterns onde agregam clareza (ex: Strategy no parser OFX e simuladores de dívida, Repository sobre Dexie para facilitar futura troca por SQLite no iOS).
+- [ ] Otimizar performance (lazy loading / code-splitting de rotas e Recharts, queries indexadas no Dexie, prevenção de re-renders desnecessários e fluidez 60fps no iOS/PWA).
+- [ ] **DoD**: Relatório de auditoria + refatorações com 100% dos testes passando e bundle otimizado.
+
+---
+
+## M7 — Empacotamento Nativo iOS (Capacitor)
 **Specs de referência:** `05-architecture-and-ui.md`
 - [ ] Adicionar `@capacitor/core`, `@capacitor/cli` e `@capacitor/ios` ao repositório.
 - [ ] Configurar ícones, splash screen e projeto Xcode (`ios/`).

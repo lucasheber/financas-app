@@ -60,7 +60,7 @@ export function InvestmentsPage() {
   const goals = overview.goals;
 
   const [name, setName] = useState('');
-  const [icon, setIcon] = useState<IconKey>('music');
+  const [icon, setIcon] = useState<IconKey>('plane');
   const [color, setColor] = useState('#8b5cf6');
   const [category, setCategory] = useState<GoalCategory>('purchase');
   const [targetAmount, setTargetAmount] = useState('');
@@ -146,7 +146,7 @@ export function InvestmentsPage() {
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <input
             type="text"
-            placeholder="Objetivo (ex: Pedaleira Guitarra)"
+            placeholder="Objetivo (ex: Fazer viagem, Trocar de celular)"
             value={name}
             onChange={(e) => setName(e.target.value)}
             className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm dark:border-slate-700 dark:bg-slate-950"
@@ -278,8 +278,8 @@ export function InvestmentsPage() {
       {/* Cards de Metas */}
       {goals.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900/40 dark:text-slate-400">
-          Nenhuma meta criada ainda. Que tal testar cadastrando uma <strong>Pedaleira</strong> de R$
-          2.000 com R$ 500 guardados e R$ 150/mês?
+          Nenhuma meta criada ainda. Que tal testar cadastrando <strong>Fazer uma viagem</strong> ou{' '}
+          <strong>Trocar de celular</strong> com meta de R$ 2.000, R$ 500 guardados e R$ 150/mês?
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">

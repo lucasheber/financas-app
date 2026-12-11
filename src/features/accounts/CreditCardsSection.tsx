@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { CreditCard as CardIcon, Plus, Trash2 } from 'lucide-react';
+import { MoneyInput } from '@/components/ui/MoneyInput';
 import { formatBRL, parseCurrencyToCents } from '@/domain/money';
 import type { CreditCard, Invoice } from '@/domain/types';
 import { createCreditCard, deleteCreditCard } from '@/services/financeService';
@@ -12,7 +13,7 @@ interface Props {
 export function CreditCardsSection({ creditCards, invoices }: Props) {
   const [name, setName] = useState('');
   const [institution, setInstitution] = useState('');
-  const [limit, setLimit] = useState('5000,00');
+  const [limit, setLimit] = useState('');
   const [closingDay, setClosingDay] = useState('10');
   const [dueDay, setDueDay] = useState('17');
   const [error, setError] = useState<string | null>(null);
@@ -64,13 +65,10 @@ export function CreditCardsSection({ creditCards, invoices }: Props) {
             onChange={(e) => setInstitution(e.target.value)}
             className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm dark:border-slate-700 dark:bg-slate-950"
           />
-          <input
-            type="text"
-            inputMode="decimal"
-            placeholder="Limite (ex: 5000,00)"
+          <MoneyInput
             value={limit}
-            onChange={(e) => setLimit(e.target.value)}
-            className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm tabular-nums dark:border-slate-700 dark:bg-slate-950"
+            onChange={setLimit}
+            placeholder="Limite (ex: 5000,00)"
           />
           <input
             type="number"

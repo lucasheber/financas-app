@@ -1,0 +1,44 @@
+name: "🐛 Reportar Bug (fix)"
+description: "Reportar um comportamento incorreto no Frontend, API ou Autenticação"
+title: "fix(escopo): "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: "Descrição do Bug"
+      description: "O que está acontecendo de errado?"
+      placeholder: "Ex: Ao digitar 200 no input de saldo, o valor salvo fica como R$ 2.000,00."
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Passos para Reproduzir"
+      placeholder: |
+        1. Abrir a tela /contas
+        2. Digitar 200 no campo Saldo
+        3. Salvar e observar o resultado
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: "Comportamento Esperado"
+      placeholder: "Ex: Digitar 200 deve salvar exatamente R$ 200,00 (20000 centavos)."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: environment
+    attributes:
+      label: "Ambiente"
+      options:
+        - "Web Desktop (Produção)"
+        - "iPhone Safari / PWA (Produção)"
+        - "Localhost (Dev)"
+        - "API / Cloudflare Worker"
+    validations:
+      required: true

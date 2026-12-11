@@ -16,7 +16,9 @@ Este arquivo mantém o contexto permanente, preferências do usuário e regras a
 - **Caixinhas & Metas**:
   - Suporte a múltiplas **Caixinhas (`PiggyBank`)** vinculadas a uma mesma conta (ex: várias caixinhas no Nubank).
   - Cards de Metas com ícone, cor, barra de progresso, badge `Conta • Caixinha`, cálculo exato em meses (*ex: Pedaleira R$ 2.000, atual R$ 500, R$ 150/mês → 10 meses*), simulador com slider e aporte sincronizado com a Caixinha.
-- **Git**: Sempre usar **Conventional Commits** (`feat`, `fix`, `docs`, `refactor`, `test`, `chore`) e manter `README.md` e `specs/` atualizados.
+- **Git & Fluxo Dev (Issue → Branch → PR → CI/CD)**:
+  - Sempre usar **Conventional Commits** (`feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `ci`) e manter `README.md` e `specs/` atualizados.
+  - Fluxo padrão por tarefa: criar/selecionar Issue no GitHub (`gh issue list` / `gh issue create`) → criar branch vinculada (`gh issue develop <N> --checkout --name feat/<N>-slug` ou `fix/<N>-slug`) → abrir PR com `Closes #<N>` (`gh pr create`) → aguardar CI verde → merge na `main` (dispara CD automático na Cloudflare).
 
 ---
 

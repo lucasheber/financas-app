@@ -1,0 +1,40 @@
+name: "✨ Nova Funcionalidade (feat)"
+description: "Propor uma nova feature ou melhoria de UX no Finanças App"
+title: "feat(escopo): "
+labels: ["feat"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: "O que precisa ser construído?"
+      description: "Descreva claramente o objetivo e o valor para o usuário."
+      placeholder: "Ex: Permitir editar o saldo de uma conta já cadastrada..."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: layer
+    attributes:
+      label: "Camadas impactadas"
+      multiple: true
+      options:
+        - "Frontend (src/)"
+        - "API Separada (api/)"
+        - "Banco de Dados (Neon / Drizzle)"
+        - "Domínio Puro (src/domain/)"
+        - "Specs SDD (specs/)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: "Critérios de Aceite (Definition of Done)"
+      description: "Liste o que precisa estar funcionando para fechar esta issue."
+      value: |
+        - [ ] Spec correspondente atualizada em `specs/` (se alterar contrato/regra)
+        - [ ] Valores monetários em centavos inteiros (`*Cents`)
+        - [ ] Testes unitários (Vitest) cobrindo a mudança
+        - [ ] `typecheck`, `test:run` e `build` verdes (Web + API)
+    validations:
+      required: true

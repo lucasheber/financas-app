@@ -20,6 +20,12 @@ const toggleDashboardSchema = z.object({
   showInDashboard: z.boolean(),
 });
 
+const updateAccountSchema = z.object({
+  initialBalanceCents: z.number().int(),
+  name: z.string().min(1).max(120).optional(),
+  institution: z.string().max(120).optional(),
+});
+
 const createPiggyBankSchema = z.object({
   accountId: z.string().min(1),
   name: z.string().min(1).max(120),
@@ -59,6 +65,43 @@ accountsRoutes.post('/accounts', async (c) => {
 
   await db.insert(accounts).values(row);
   return c.json(row, 201);
+});
+
+accountsRoutes.patch('/accounts/:id', async (c) => {
+  const parsed = updateAccountSchema.safeParse(await c.req.json());
+  if (!parsed.success) return c.json({ error: parsed.error.flatten() }, 400);
+
+  const db = c.get('db');
+  const userId = c.get('user').id;
+  const id = c.req.param('id');
+
+  const existing = await db
+    .select({ id: accounts.id })
+    .from(accounts)
+    .where(and(eq(accounts.id, id), eq(accounts.userId, userId)))
+    .limit(1);
+
+  if (existing.length === 0) {
+    return c.json({ error: 'Conta não encontrada' }, 404);
+  }
+
+  const updates: Partial<typeof accounts.$inferInsert> = {
+    initialBalanceCents: parsed.data.initialBalanceCents,
+    updatedAt: new Date().toISOString(),
+  };
+  if (parsed.data.name !== undefined) {
+    updates.name = parsed.data.name.trim();
+  }
+  if (parsed.data.institution !== undefined) {
+    updates.institution = parsed.data.institution.trim();
+  }
+
+  await db
+    .update(accounts)
+    .set(updates)
+    .where(and(eq(accounts.id, id), eq(accounts.userId, userId)));
+
+  return c.json({ ok: true });
 });
 
 accountsRoutes.patch('/accounts/:id/dashboard', async (c) => {

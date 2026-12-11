@@ -36,6 +36,17 @@ export async function createAccount(input: {
   return created;
 }
 
+export async function updateAccountBalance(
+  id: string,
+  initialBalanceCents: number
+): Promise<void> {
+  await apiFetch(`/api/accounts/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ initialBalanceCents }),
+  });
+  await invalidateFinanceData();
+}
+
 export async function toggleAccountDashboard(id: string, showInDashboard: boolean): Promise<void> {
   await apiFetch(`/api/accounts/${encodeURIComponent(id)}/dashboard`, {
     method: 'PATCH',

@@ -3,6 +3,7 @@ import {
   addMonthsToIsoDate,
   calculateAccountBalanceCents,
   calculateDashboardSummary,
+  computeAdjustedInitialBalanceCents,
   resolveInvoicePeriod,
 } from './balances';
 import type { Account, Debt, Invoice, PiggyBank, RecurringExpense, Transaction } from './types';
@@ -226,5 +227,45 @@ describe('balances & invoice cycle domain logic', () => {
     expect(summary.monthlyExpensesCents).toBe(300000);
     expect(summary.monthlyRecurringCents).toBe(220000);
     expect(summary.monthlyVariableCents).toBe(80000);
+  });
+
+  it('computes adjusted initialBalanceCents to reach exact target balance preserving transactions', () => {
+    const account: Account = {
+      id: 'acc-1',
+      name: 'Nubank',
+      institution: 'Nu',
+      type: 'checking',
+      initialBalanceCents: 100000, // R$ 1.000,00
+      showInDashboard: true,
+      currency: 'BRL',
+      color: '#8b5cf6',
+      isArchived: false,
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    // Sem transações: novo initialBalanceCents = exatamente o saldo desejado
+    expect(computeAdjustedInitialBalanceCents(account, [], 250000)).toBe(250000);
+
+    // Com transações (+R$ 500,00): saldo atual é R$ 1.500,00; desejado R$ 2.000,00 -> initialBalanceCents = R$ 1.500,00
+    const txs: Transaction[] = [
+      {
+        id: 't1',
+        accountId: 'acc-1',
+        type: 'income',
+        amountCents: 50000,
+        date: '2026-12-05',
+        description: 'Freela',
+        status: 'cleared',
+        isRecurring: false,
+        createdAt: now,
+        updatedAt: now,
+      },
+    ];
+    const nextInitial = computeAdjustedInitialBalanceCents(account, txs, 200000);
+    expect(nextInitial).toBe(150000);
+    expect(calculateAccountBalanceCents({ ...account, initialBalanceCents: nextInitial }, txs)).toBe(
+      200000
+    );
   });
 });

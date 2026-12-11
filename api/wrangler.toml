@@ -1,0 +1,13 @@
+name = "financas-api"
+main = "src/index.ts"
+compatibility_date = "2025-03-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+AUTH_COOKIE_SECURE = "true"
+# Configure secrets via `wrangler secret put`:
+# - DATABASE_URL
+# - GOOGLE_CLIENT_ID
+# - GOOGLE_CLIENT_SECRET
+# - ALLOWED_EMAILS (comma-separated, e.g. "voce@gmail.com,outro@gmail.com")
+# - WEB_ORIGIN (e.g. "https://financas-app.pages.dev")

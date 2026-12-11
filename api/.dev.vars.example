@@ -1,0 +1,7 @@
+# Copie este arquivo para api/.dev.vars para desenvolvimento local com `npm run dev`
+DATABASE_URL=postgresql://user:password@ep-example.us-east-2.aws.neon.tech/neondb?sslmode=require
+GOOGLE_CLIENT_ID=seu-client-id.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=seu-client-secret
+ALLOWED_EMAILS=seuemail@gmail.com
+WEB_ORIGIN=http://localhost:5173
+AUTH_COOKIE_SECURE=false

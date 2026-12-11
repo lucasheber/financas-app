@@ -1,0 +1,113 @@
+name: CI/CD — Finanças App
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-cd-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  ci:
+    name: Quality Gate (Frontend + API)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            api/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Install API dependencies
+        run: npm --prefix api ci
+
+      - name: Typecheck frontend
+        run: npm run typecheck
+
+      - name: Run test suite (domain, UI & API security)
+        run: npm run test:run
+
+      - name: Build frontend
+        run: npm run build
+
+      - name: Typecheck API
+        run: npm --prefix api run typecheck
+
+      - name: Run API tests
+        run: npm --prefix api run test:run
+
+      - name: Upload dist artifact
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-dist
+          path: dist
+          retention-days: 1
+
+  deploy:
+    name: Deploy Cloudflare Workers (API + Web)
+    needs: ci
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+
+      - name: Download dist artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: web-dist
+          path: dist
+
+      - name: Install API dependencies
+        run: npm --prefix api ci
+
+      - name: Deploy API Worker (financas-api)
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: api
+
+      - name: Deploy Frontend Worker (financas-app)
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy --config wrangler.toml
+
+      - name: Production Smoke Test (/api/health)
+        run: |
+          for i in 1 2 3 4 5; do
+            if curl -sf "https://financas-app.lucas-heber07.workers.dev/api/health" | grep -q '"ok":true'; then
+              echo "Production healthcheck OK!"
+              exit 0
+            fi
+            echo "Aguardando propagação ($i/5)..."
+            sleep 3
+          done
+          echo "Healthcheck falhou após deploy."
+          exit 1

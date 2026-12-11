@@ -11,6 +11,7 @@ Web-first & Mobile-first (PWA instalável no iPhone) • API REST separada • P
 ![Hono](https://img.shields.io/badge/API-Hono_Workers-E36002?style=flat-square&logo=hono&logoColor=white)
 ![Neon Postgres](https://img.shields.io/badge/DB-Neon_PostgreSQL-00E599?style=flat-square&logo=postgresql&logoColor=black)
 ![Vitest](https://img.shields.io/badge/Tests-32_Passing-6E9F18?style=flat-square&logo=vitest&logoColor=white)
+![CI/CD](https://github.com/lucasheber/financas-app/actions/workflows/ci-cd.yml/badge.svg)
 
 </div>
 
@@ -209,11 +210,18 @@ npx wrangler secret put WEB_ORIGIN       # ex: https://financas-app.pages.dev
 npm run deploy
 ```
 
-### 4. Frontend + Proxy Same-Origin (Cloudflare Pages)
-- Conecte o repositório no **Cloudflare Pages**:
-  - **Build command**: `npm run build`
-  - **Build output directory**: `dist`
-- Em **Settings → Environment variables**, defina `API_ORIGIN` com a URL do seu Worker (ou configure um *Service Binding* chamado `API` apontando para `financas-api`).
+### 4. Frontend + Service Binding (Cloudflare Workers)
+```bash
+npm run build
+api/node_modules/.bin/wrangler deploy --config wrangler.toml
+```
+
+### 5. CI/CD Automático (GitHub Actions)
+O workflow [`.github/workflows/ci-cd.yml`](./.github/workflows/ci-cd.yml) roda o quality gate completo (`typecheck`, 32 testes e `build`) em todo **Pull Request** e faz **deploy automático** de `financas-api` + `financas-app` + smoke test `/api/health` sempre que houver **push na `main`**.
+
+Para ativar, cadastre apenas **2 secrets** no GitHub (*Settings → Secrets and variables → Actions*):
+- `CLOUDFLARE_API_TOKEN`: crie em [Cloudflare API Tokens](https://dash.cloudflare.com/profile/api-tokens) usando o template **Edit Cloudflare Workers**.
+- `CLOUDFLARE_ACCOUNT_ID`: ID da sua conta Cloudflare (obtido no dashboard ou via `npx wrangler whoami`).
 
 ---
 

@@ -84,5 +84,14 @@ Todas as tabelas financeiras espelham [`01-domain-model.md`](./01-domain-model.m
 - `WEB_ORIGIN`: URL do frontend (ex: `https://financas-app.pages.dev` ou `http://localhost:5173`)
 - `AUTH_COOKIE_SECURE`: `'true'` em produção HTTPS, `'false'` em `http://localhost`
 
-### Frontend (Cloudflare Pages)
-- Variável `API_ORIGIN` na configuração do Cloudflare Pages (ex: `https://financas-api.<subdominio>.workers.dev`) utilizada por `functions/api/[[path]].ts` para encaminhar `/api/*` em same-origin.
+### Frontend (Cloudflare Workers com Static Assets)
+- Arquivo [`wrangler.toml`](../wrangler.toml) + [`worker/index.ts`](../worker/index.ts) servindo `dist/` como SPA e encaminhando `/api/*` para o Worker `financas-api` via **Service Binding** (`API`), garantindo cookies `HttpOnly; SameSite=Lax` em same-origin.
+
+---
+
+## 6. Pipeline CI/CD (GitHub Actions)
+- Workflow definido em [`.github/workflows/ci-cd.yml`](../.github/workflows/ci-cd.yml):
+  - **Em Pull Requests e Pushes (`ci`)**: executa `typecheck`, suíte Vitest completa e `build` no frontend e na API.
+  - **Em Push na `main` ou `workflow_dispatch` (`deploy`)**: após `ci` verde, faz deploy ordenado de `financas-api` → `financas-app` via `cloudflare/wrangler-action@v3` e executa smoke test em `GET /api/health`.
+  - **Secrets no GitHub**: apenas `CLOUDFLARE_API_TOKEN` (escopo *Edit Cloudflare Workers*) e `CLOUDFLARE_ACCOUNT_ID`. Os secrets de runtime da API permanecem salvos no Worker na Cloudflare.
+  - **Migrações de banco (`db:push`)**: executadas manualmente via CLI ao alterar `api/src/db/schema.ts`, evitando alterações destrutivas acidentais em produção.

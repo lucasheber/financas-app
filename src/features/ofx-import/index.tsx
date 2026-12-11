@@ -1,5 +1,4 @@
 import { useMemo, useState, type ChangeEvent } from 'react';
-import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from 'react-router-dom';
 import {
   AlertCircle,
@@ -10,7 +9,6 @@ import {
   RotateCcw,
   Sparkles,
 } from 'lucide-react';
-import { db } from '@/db/database';
 import { formatBRL } from '@/domain/money';
 import {
   decodeOfxBuffer,
@@ -19,17 +17,23 @@ import {
   type ParsedOfxDocument,
   type ReconciledOfxItem,
 } from '@/domain/ofx/parser';
+import { useFinanceOverview } from '@/hooks/useFinanceData';
 import { cn } from '@/lib/utils';
 import { commitOfxImport, undoImportBatch } from '@/services/ofxImportService';
 
 export function OfxImportPage() {
-  const accounts = useLiveQuery(() => db.accounts.filter((a) => !a.isArchived).toArray(), []) ?? [];
-  const creditCards =
-    useLiveQuery(() => db.creditCards.filter((c) => !c.isArchived).toArray(), []) ?? [];
-  const existingTransactions = useLiveQuery(() => db.transactions.toArray(), []) ?? [];
-  const rules = useLiveQuery(() => db.categorizationRules.toArray(), []) ?? [];
-  const batches =
-    useLiveQuery(() => db.importBatches.orderBy('importedAt').reverse().toArray(), []) ?? [];
+  const overview = useFinanceOverview();
+  const accounts = useMemo(
+    () => overview.accounts.filter((a) => !a.isArchived),
+    [overview.accounts]
+  );
+  const creditCards = useMemo(
+    () => overview.creditCards.filter((c) => !c.isArchived),
+    [overview.creditCards]
+  );
+  const existingTransactions = overview.transactions;
+  const rules = overview.categorizationRules;
+  const batches = overview.importBatches;
 
   const [fileName, setFileName] = useState<string>('');
   const [parsedDoc, setParsedDoc] = useState<ParsedOfxDocument | null>(null);

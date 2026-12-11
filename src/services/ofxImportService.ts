@@ -1,8 +1,7 @@
-import { db } from '@/db/database';
 import type { ReconciledOfxItem } from '@/domain/ofx/parser';
-import type { ImportBatch, Transaction } from '@/domain/types';
-import { createId, nowIso } from '@/lib/id';
-import { getOrCreateInvoiceForDate } from './invoiceHelper';
+import type { ImportBatch } from '@/domain/types';
+import { apiFetch } from '@/lib/apiClient';
+import { invalidateFinanceData } from '@/lib/queryClient';
 
 export async function commitOfxImport(params: {
   fileName: string;
@@ -10,92 +9,17 @@ export async function commitOfxImport(params: {
   targetId: string;
   items: ReconciledOfxItem[];
 }): Promise<ImportBatch> {
-  const { fileName, targetType, targetId, items } = params;
-  const now = nowIso();
-  const batchId = createId();
-
-  const selectedItems = items.filter((i) => i.selected);
-  const duplicateCount = items.filter((i) => i.isDuplicate).length;
-
-  const batch: ImportBatch = {
-    id: batchId,
-    fileName,
-    targetType,
-    targetId,
-    importedAt: now,
-    totalParsed: items.length,
-    importedCount: selectedItems.length,
-    duplicateCount,
-    errorCount: 0,
-  };
-
-  await db.transaction(
-    'rw',
-    [db.importBatches, db.transactions, db.invoices, db.creditCards],
-    async () => {
-      await db.importBatches.add(batch);
-
-      const card = targetType === 'credit_card' ? await db.creditCards.get(targetId) : undefined;
-      if (targetType === 'credit_card' && !card) {
-        throw new Error('Cartão de crédito destino não encontrado.');
-      }
-
-      for (const item of selectedItems) {
-        let invoiceId: string | undefined;
-
-        if (card && item.suggestedType === 'expense') {
-          const inv = await getOrCreateInvoiceForDate(card, item.date);
-          invoiceId = inv.id;
-          await db.invoices.update(inv.id, {
-            totalCents: inv.totalCents + item.amountCents,
-          });
-        }
-
-        const tx: Transaction = {
-          id: createId(),
-          accountId: targetType === 'account' ? targetId : undefined,
-          creditCardId: targetType === 'credit_card' ? targetId : undefined,
-          invoiceId,
-          type: item.suggestedType,
-          amountCents: item.amountCents,
-          date: item.date,
-          description: item.description,
-          categoryId: item.categoryId,
-          status: 'cleared',
-          isRecurring: item.isRecurring,
-          installmentNumber: item.installmentNumber,
-          totalInstallments: item.totalInstallments,
-          fitId: item.fitId || undefined,
-          importHash: item.importHash,
-          importBatchId: batchId,
-          createdAt: now,
-          updatedAt: now,
-        };
-
-        await db.transactions.add(tx);
-      }
-    }
-  );
-
+  const batch = await apiFetch<ImportBatch>('/api/ofx/import', {
+    method: 'POST',
+    body: JSON.stringify(params),
+  });
+  await invalidateFinanceData();
   return batch;
 }
 
 export async function undoImportBatch(batchId: string): Promise<void> {
-  await db.transaction('rw', [db.importBatches, db.transactions, db.invoices], async () => {
-    const txs = await db.transactions.where('importBatchId').equals(batchId).toArray();
-
-    for (const tx of txs) {
-      if (tx.invoiceId) {
-        const inv = await db.invoices.get(tx.invoiceId);
-        if (inv) {
-          await db.invoices.update(inv.id, {
-            totalCents: Math.max(0, inv.totalCents - tx.amountCents),
-          });
-        }
-      }
-    }
-
-    await db.transactions.where('importBatchId').equals(batchId).delete();
-    await db.importBatches.delete(batchId);
+  await apiFetch(`/api/ofx/batches/${encodeURIComponent(batchId)}`, {
+    method: 'DELETE',
   });
+  await invalidateFinanceData();
 }

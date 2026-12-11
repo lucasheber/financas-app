@@ -1,6 +1,6 @@
-import { db } from '@/db/database';
 import type { Debt, DebtType } from '@/domain/types';
-import { createId, nowIso } from '@/lib/id';
+import { apiFetch } from '@/lib/apiClient';
+import { invalidateFinanceData } from '@/lib/queryClient';
 
 export async function createDebt(input: {
   name: string;
@@ -15,26 +15,12 @@ export async function createDebt(input: {
   dueDay: number;
   notes?: string;
 }): Promise<Debt> {
-  const now = nowIso();
-  const debt: Debt = {
-    id: createId(),
-    name: input.name.trim(),
-    creditor: input.creditor.trim() || 'Credor',
-    type: input.type,
-    originalAmountCents: input.originalAmountCents,
-    remainingBalanceCents: input.remainingBalanceCents,
-    interestRateMonthlyBps: input.interestRateMonthlyBps,
-    monthlyInstallmentCents: input.monthlyInstallmentCents,
-    totalInstallments: Math.max(1, input.totalInstallments),
-    paidInstallments: Math.max(0, input.paidInstallments ?? 0),
-    dueDay: Math.min(31, Math.max(1, input.dueDay)),
-    status: input.remainingBalanceCents <= 0 ? 'paid_off' : 'active',
-    notes: input.notes?.trim() || undefined,
-    createdAt: now,
-    updatedAt: now,
-  };
-  await db.debts.add(debt);
-  return debt;
+  const created = await apiFetch<Debt>('/api/debts', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+  await invalidateFinanceData();
+  return created;
 }
 
 export async function registerDebtPayment(
@@ -42,31 +28,23 @@ export async function registerDebtPayment(
   paymentCents: number,
   countAsInstallment = true
 ): Promise<void> {
-  const debt = await db.debts.get(id);
-  if (!debt) return;
-
-  const nextBalance = Math.max(0, debt.remainingBalanceCents - Math.max(0, paymentCents));
-  const nextPaid = countAsInstallment
-    ? Math.min(debt.totalInstallments, debt.paidInstallments + 1)
-    : debt.paidInstallments;
-
-  await db.debts.update(id, {
-    remainingBalanceCents: nextBalance,
-    paidInstallments: nextPaid,
-    status: nextBalance === 0 ? 'paid_off' : 'active',
-    updatedAt: nowIso(),
+  await apiFetch(`/api/debts/${encodeURIComponent(id)}/payments`, {
+    method: 'POST',
+    body: JSON.stringify({ paymentCents, countAsInstallment }),
   });
+  await invalidateFinanceData();
 }
 
 export async function markInvoicePaid(invoiceId: string): Promise<void> {
-  const inv = await db.invoices.get(invoiceId);
-  if (!inv) return;
-  await db.invoices.update(invoiceId, {
-    paidCents: inv.totalCents,
-    status: 'paid',
+  await apiFetch(`/api/invoices/${encodeURIComponent(invoiceId)}/pay`, {
+    method: 'POST',
   });
+  await invalidateFinanceData();
 }
 
 export async function deleteDebt(id: string): Promise<void> {
-  await db.debts.delete(id);
+  await apiFetch(`/api/debts/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  });
+  await invalidateFinanceData();
 }

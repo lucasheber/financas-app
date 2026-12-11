@@ -1,47 +1,107 @@
 import { useMemo } from 'react';
-import { useLiveQuery } from 'dexie-react-hooks';
-import { db } from '@/db/database';
+import { useQuery } from '@tanstack/react-query';
 import { calculateDashboardSummary } from '@/domain/balances';
+import type {
+  Account,
+  CategorizationRule,
+  Category,
+  CreditCard,
+  Debt,
+  FinancialPlan,
+  Goal,
+  ImportBatch,
+  Invoice,
+  PiggyBank,
+  RecurringExpense,
+  Transaction,
+} from '@/domain/types';
+import { apiFetch } from '@/lib/apiClient';
+import { FINANCE_OVERVIEW_QUERY_KEY } from '@/lib/queryClient';
+
+export interface FinanceOverviewPayload {
+  accounts: Account[];
+  piggyBanks: PiggyBank[];
+  creditCards: CreditCard[];
+  invoices: Invoice[];
+  transactions: Transaction[];
+  recurringExpenses: RecurringExpense[];
+  debts: Debt[];
+  goals: Goal[];
+  financialPlans: FinancialPlan[];
+  categories: Category[];
+  categorizationRules: CategorizationRule[];
+  importBatches: ImportBatch[];
+}
+
+const EMPTY_OVERVIEW: FinanceOverviewPayload = {
+  accounts: [],
+  piggyBanks: [],
+  creditCards: [],
+  invoices: [],
+  transactions: [],
+  recurringExpenses: [],
+  debts: [],
+  goals: [],
+  financialPlans: [],
+  categories: [],
+  categorizationRules: [],
+  importBatches: [],
+};
 
 /**
  * Hook centralizado para snapshot reativo dos dados financeiros + resumo do dashboard.
- * Evita acoplamento repetitivo de `useLiveQuery` em múltiplos componentes de página.
+ * Consome GET /api/overview via TanStack Query com invalidação automática após mutações.
  */
 export function useFinanceOverview(referenceMonth = new Date().toISOString().slice(0, 7)) {
-  const accounts = useLiveQuery(() => db.accounts.toArray(), []) ?? [];
-  const piggyBanks = useLiveQuery(() => db.piggyBanks.toArray(), []) ?? [];
-  const creditCards = useLiveQuery(() => db.creditCards.toArray(), []) ?? [];
-  const invoices = useLiveQuery(() => db.invoices.toArray(), []) ?? [];
-  const transactions = useLiveQuery(() => db.transactions.toArray(), []) ?? [];
-  const debts = useLiveQuery(() => db.debts.toArray(), []) ?? [];
-  const recurringExpenses = useLiveQuery(() => db.recurringExpenses.toArray(), []) ?? [];
-  const activeGoals =
-    useLiveQuery(() => db.goals.where('status').equals('active').toArray(), []) ?? [];
+  const { data = EMPTY_OVERVIEW, isLoading, error } = useQuery({
+    queryKey: FINANCE_OVERVIEW_QUERY_KEY,
+    queryFn: () => apiFetch<FinanceOverviewPayload>('/api/overview'),
+  });
+
+  const activeGoals = useMemo(
+    () => data.goals.filter((g) => g.status === 'active'),
+    [data.goals]
+  );
 
   const summary = useMemo(
     () =>
       calculateDashboardSummary({
-        accounts,
-        piggyBanks,
-        transactions,
-        invoices,
-        debts,
-        recurringExpenses,
+        accounts: data.accounts,
+        piggyBanks: data.piggyBanks,
+        transactions: data.transactions,
+        invoices: data.invoices,
+        debts: data.debts,
+        recurringExpenses: data.recurringExpenses,
         referenceMonth,
       }),
-    [accounts, piggyBanks, transactions, invoices, debts, recurringExpenses, referenceMonth]
+    [
+      data.accounts,
+      data.piggyBanks,
+      data.transactions,
+      data.invoices,
+      data.debts,
+      data.recurringExpenses,
+      referenceMonth,
+    ]
   );
 
   return {
     referenceMonth,
-    accounts,
-    piggyBanks,
-    creditCards,
-    invoices,
-    transactions,
-    debts,
-    recurringExpenses,
+    isLoading,
+    error,
+    accounts: data.accounts,
+    piggyBanks: data.piggyBanks,
+    creditCards: data.creditCards,
+    invoices: data.invoices,
+    transactions: data.transactions,
+    debts: data.debts,
+    recurringExpenses: data.recurringExpenses,
+    goals: data.goals,
     activeGoals,
+    financialPlans: data.financialPlans,
+    categories: data.categories,
+    categorizationRules: data.categorizationRules,
+    importBatches: data.importBatches,
     summary,
   };
 }

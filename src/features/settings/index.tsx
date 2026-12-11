@@ -1,7 +1,7 @@
-import { useState, type ChangeEvent } from 'react';
-import { useLiveQuery } from 'dexie-react-hooks';
-import { Download, Monitor, Moon, PiggyBank, Sun, Upload, Wallet } from 'lucide-react';
-import { db } from '@/db/database';
+import { useMemo, useState, type ChangeEvent } from 'react';
+import { Download, LogOut, Monitor, Moon, PiggyBank, Sun, Upload, Wallet } from 'lucide-react';
+import { useAuth } from '@/features/auth/AuthContext';
+import { useFinanceOverview } from '@/hooks/useFinanceData';
 import { useTheme, type ThemePreference } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 import {
@@ -19,14 +19,21 @@ const themeOptions: Array<{ value: ThemePreference; label: string; icon: typeof 
 
 export function SettingsPage() {
   const { theme, setTheme } = useTheme();
+  const { user, logout } = useAuth();
   const [backupMessage, setBackupMessage] = useState<{
     kind: 'success' | 'error';
     text: string;
   } | null>(null);
 
-  const accounts = useLiveQuery(() => db.accounts.filter((a) => !a.isArchived).toArray(), []) ?? [];
-  const piggyBanks =
-    useLiveQuery(() => db.piggyBanks.filter((p) => !p.isArchived).toArray(), []) ?? [];
+  const overview = useFinanceOverview();
+  const accounts = useMemo(
+    () => overview.accounts.filter((a) => !a.isArchived),
+    [overview.accounts]
+  );
+  const piggyBanks = useMemo(
+    () => overview.piggyBanks.filter((p) => !p.isArchived),
+    [overview.piggyBanks]
+  );
 
   async function handleExportBackup() {
     const json = await exportBackupJson();
@@ -64,10 +71,43 @@ export function SettingsPage() {
           Configurações
         </h1>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          Personalize o tema, escolha quais contas aparecem no Saldo Atual da Tela Inicial e faça
-          backup local.
+          Personalize o tema, escolha quais contas aparecem no Saldo Atual da Tela Inicial e
+          gerencie seu backup na nuvem.
         </p>
       </div>
+
+      {/* Conta Google conectada */}
+      {user && (
+        <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900/60">
+          <div className="flex items-center gap-3">
+            {user.avatarUrl ? (
+              <img
+                src={user.avatarUrl}
+                alt={user.name}
+                className="h-11 w-11 rounded-full border border-slate-200 object-cover dark:border-slate-700"
+                referrerPolicy="no-referrer"
+              />
+            ) : (
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-violet-600 text-sm font-bold text-white">
+                {user.name.slice(0, 1).toUpperCase()}
+              </div>
+            )}
+            <div>
+              <p className="text-sm font-bold text-slate-900 dark:text-slate-100">{user.name}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{user.email}</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => void logout()}
+            className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-100 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20"
+          >
+            <LogOut className="h-4 w-4" />
+            Sair da conta
+          </button>
+        </section>
+      )}
 
       {/* Aparência / Tema */}
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900/60">

@@ -1,5 +1,4 @@
-import { useState, type FormEvent } from 'react';
-import { useLiveQuery } from 'dexie-react-hooks';
+import { useMemo, useState, type FormEvent } from 'react';
 import {
   Car,
   Home,
@@ -15,10 +14,10 @@ import {
   Trash2,
   TrendingUp,
 } from 'lucide-react';
-import { db } from '@/db/database';
 import { projectGoal } from '@/domain/goals';
 import { formatBRL, parseCurrencyToCents } from '@/domain/money';
 import type { GoalCategory } from '@/domain/types';
+import { useFinanceOverview } from '@/hooks/useFinanceData';
 import { contributeToGoal, createGoal, deleteGoal } from '@/services/goalService';
 
 const ICON_MAP = {
@@ -49,10 +48,16 @@ const monthYearFormatter = new Intl.DateTimeFormat('pt-BR', {
 });
 
 export function InvestmentsPage() {
-  const accounts = useLiveQuery(() => db.accounts.filter((a) => !a.isArchived).toArray(), []) ?? [];
-  const piggyBanks =
-    useLiveQuery(() => db.piggyBanks.filter((p) => !p.isArchived).toArray(), []) ?? [];
-  const goals = useLiveQuery(() => db.goals.toArray(), []) ?? [];
+  const overview = useFinanceOverview();
+  const accounts = useMemo(
+    () => overview.accounts.filter((a) => !a.isArchived),
+    [overview.accounts]
+  );
+  const piggyBanks = useMemo(
+    () => overview.piggyBanks.filter((p) => !p.isArchived),
+    [overview.piggyBanks]
+  );
+  const goals = overview.goals;
 
   const [name, setName] = useState('');
   const [icon, setIcon] = useState<IconKey>('music');

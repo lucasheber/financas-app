@@ -1,37 +1,20 @@
-import { db } from '@/db/database';
-import { addMonthsToIsoDate } from '@/domain/balances';
 import { parseBackupJson, type BackupPayload } from '@/domain/backup';
-import { splitInstallmentsCents } from '@/domain/money';
 import type {
   Account,
   AccountType,
-  Category,
   CreditCard,
   PiggyBank,
   RecurringExpense,
-  Transaction,
   TransactionType,
 } from '@/domain/types';
-import { createId, nowIso } from '@/lib/id';
-import { getOrCreateInvoiceForDate } from './invoiceHelper';
+import { apiFetch } from '@/lib/apiClient';
+import { invalidateFinanceData } from '@/lib/queryClient';
 
-const DEFAULT_CATEGORIES: Category[] = [
-  { id: 'cat-food', name: 'Alimentação', kind: 'expense', icon: 'utensils', color: '#f97316' },
-  { id: 'cat-housing', name: 'Moradia', kind: 'expense', icon: 'home', color: '#6366f1' },
-  { id: 'cat-transport', name: 'Transporte', kind: 'expense', icon: 'car', color: '#0ea5e9' },
-  { id: 'cat-health', name: 'Saúde', kind: 'expense', icon: 'heart', color: '#ec4899' },
-  { id: 'cat-leisure', name: 'Lazer', kind: 'expense', icon: 'gamepad-2', color: '#8b5cf6' },
-  { id: 'cat-subscriptions', name: 'Assinaturas', kind: 'expense', icon: 'repeat', color: '#f59e0b' },
-  { id: 'cat-shopping', name: 'Compras', kind: 'expense', icon: 'shopping-bag', color: '#f43f5e' },
-  { id: 'cat-salary', name: 'Salário', kind: 'income', icon: 'briefcase', color: '#10b981' },
-  { id: 'cat-extra', name: 'Renda Extra', kind: 'income', icon: 'sparkles', color: '#14b8a6' },
-];
-
+/**
+ * As categorias padrão agora são criadas automaticamente na API no primeiro login do usuário.
+ */
 export async function ensureDefaultCategories(): Promise<void> {
-  const count = await db.categories.count();
-  if (count === 0) {
-    await db.categories.bulkPut(DEFAULT_CATEGORIES);
-  }
+  return Promise.resolve();
 }
 
 /* ===========================
@@ -45,33 +28,27 @@ export async function createAccount(input: {
   showInDashboard?: boolean;
   color?: string;
 }): Promise<Account> {
-  const now = nowIso();
-  const account: Account = {
-    id: createId(),
-    name: input.name.trim(),
-    institution: input.institution.trim() || input.name.trim(),
-    type: input.type,
-    initialBalanceCents: input.initialBalanceCents,
-    showInDashboard: input.showInDashboard ?? (input.type === 'checking' || input.type === 'cash'),
-    currency: 'BRL',
-    color: input.color ?? '#8b5cf6',
-    isArchived: false,
-    createdAt: now,
-    updatedAt: now,
-  };
-  await db.accounts.add(account);
-  return account;
+  const created = await apiFetch<Account>('/api/accounts', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+  await invalidateFinanceData();
+  return created;
 }
 
 export async function toggleAccountDashboard(id: string, showInDashboard: boolean): Promise<void> {
-  await db.accounts.update(id, { showInDashboard, updatedAt: nowIso() });
+  await apiFetch(`/api/accounts/${encodeURIComponent(id)}/dashboard`, {
+    method: 'PATCH',
+    body: JSON.stringify({ showInDashboard }),
+  });
+  await invalidateFinanceData();
 }
 
 export async function deleteAccount(id: string): Promise<void> {
-  await db.transaction('rw', [db.accounts, db.piggyBanks], async () => {
-    await db.piggyBanks.where('accountId').equals(id).delete();
-    await db.accounts.delete(id);
+  await apiFetch(`/api/accounts/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
   });
+  await invalidateFinanceData();
 }
 
 /* ===========================
@@ -87,34 +64,30 @@ export async function createPiggyBank(input: {
   icon?: string;
   color?: string;
 }): Promise<PiggyBank> {
-  const now = nowIso();
-  const piggyBank: PiggyBank = {
-    id: createId(),
-    accountId: input.accountId,
-    name: input.name.trim(),
-    balanceCents: input.balanceCents,
-    yieldLabel: input.yieldLabel?.trim() || undefined,
-    expectedAnnualReturnBps: input.expectedAnnualReturnBps,
-    showInDashboard: input.showInDashboard ?? false,
-    icon: input.icon ?? 'piggy-bank',
-    color: input.color ?? '#8b5cf6',
-    isArchived: false,
-    createdAt: now,
-    updatedAt: now,
-  };
-  await db.piggyBanks.add(piggyBank);
-  return piggyBank;
+  const created = await apiFetch<PiggyBank>('/api/piggy-banks', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+  await invalidateFinanceData();
+  return created;
 }
 
 export async function togglePiggyBankDashboard(
   id: string,
   showInDashboard: boolean
 ): Promise<void> {
-  await db.piggyBanks.update(id, { showInDashboard, updatedAt: nowIso() });
+  await apiFetch(`/api/piggy-banks/${encodeURIComponent(id)}/dashboard`, {
+    method: 'PATCH',
+    body: JSON.stringify({ showInDashboard }),
+  });
+  await invalidateFinanceData();
 }
 
 export async function deletePiggyBank(id: string): Promise<void> {
-  await db.piggyBanks.delete(id);
+  await apiFetch(`/api/piggy-banks/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  });
+  await invalidateFinanceData();
 }
 
 /* ===========================
@@ -130,31 +103,19 @@ export async function createCreditCard(input: {
   lastFourDigits?: string;
   color?: string;
 }): Promise<CreditCard> {
-  const now = nowIso();
-  const card: CreditCard = {
-    id: createId(),
-    name: input.name.trim(),
-    institution: input.institution.trim() || input.name.trim(),
-    limitCents: input.limitCents,
-    closingDay: input.closingDay,
-    dueDay: input.dueDay,
-    paymentAccountId: input.paymentAccountId || undefined,
-    lastFourDigits: input.lastFourDigits?.trim() || undefined,
-    color: input.color ?? '#ec4899',
-    isArchived: false,
-    createdAt: now,
-    updatedAt: now,
-  };
-  await db.creditCards.add(card);
-  return card;
+  const created = await apiFetch<CreditCard>('/api/credit-cards', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+  await invalidateFinanceData();
+  return created;
 }
 
 export async function deleteCreditCard(id: string): Promise<void> {
-  await db.transaction('rw', [db.creditCards, db.invoices, db.transactions], async () => {
-    await db.transactions.where('creditCardId').equals(id).delete();
-    await db.invoices.where('creditCardId').equals(id).delete();
-    await db.creditCards.delete(id);
+  await apiFetch(`/api/credit-cards/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
   });
+  await invalidateFinanceData();
 }
 
 /* ===========================
@@ -171,84 +132,18 @@ export async function createManualTransaction(input: {
   isRecurring?: boolean;
   installments?: number;
 }): Promise<void> {
-  const now = nowIso();
-  const installments = Math.max(1, input.installments ?? 1);
-
-  await db.transaction('rw', [db.transactions, db.invoices, db.creditCards], async () => {
-    // Compra no cartão de crédito (à vista ou parcelada)
-    if (input.creditCardId && input.type === 'expense') {
-      const card = await db.creditCards.get(input.creditCardId);
-      if (!card) throw new Error('Cartão de crédito não encontrado.');
-
-      const parts = splitInstallmentsCents(input.amountCents, installments);
-      const groupId = installments > 1 ? createId() : undefined;
-
-      for (let idx = 0; idx < parts.length; idx++) {
-        const installmentDate = addMonthsToIsoDate(input.date, idx);
-        const invoice = await getOrCreateInvoiceForDate(card, installmentDate);
-        const partAmount = parts[idx];
-
-        const tx: Transaction = {
-          id: createId(),
-          creditCardId: card.id,
-          invoiceId: invoice.id,
-          type: 'expense',
-          amountCents: partAmount,
-          date: installmentDate,
-          description:
-            installments > 1
-              ? `${input.description.trim()} (${idx + 1}/${installments})`
-              : input.description.trim(),
-          categoryId: input.categoryId || undefined,
-          status: 'cleared',
-          isRecurring: Boolean(input.isRecurring),
-          installmentGroupId: groupId,
-          installmentNumber: installments > 1 ? idx + 1 : undefined,
-          totalInstallments: installments > 1 ? installments : undefined,
-          createdAt: now,
-          updatedAt: now,
-        };
-
-        await db.transactions.add(tx);
-        await db.invoices.update(invoice.id, {
-          totalCents: invoice.totalCents + partAmount,
-        });
-      }
-      return;
-    }
-
-    // Lançamento em conta bancária / carteira
-    const tx: Transaction = {
-      id: createId(),
-      accountId: input.accountId || undefined,
-      type: input.type,
-      amountCents: input.amountCents,
-      date: input.date,
-      description: input.description.trim(),
-      categoryId: input.categoryId || undefined,
-      status: 'cleared',
-      isRecurring: Boolean(input.isRecurring),
-      createdAt: now,
-      updatedAt: now,
-    };
-    await db.transactions.add(tx);
+  await apiFetch('/api/transactions', {
+    method: 'POST',
+    body: JSON.stringify(input),
   });
+  await invalidateFinanceData();
 }
 
 export async function deleteTransaction(id: string): Promise<void> {
-  await db.transaction('rw', [db.transactions, db.invoices], async () => {
-    const tx = await db.transactions.get(id);
-    if (!tx) return;
-    if (tx.invoiceId) {
-      const inv = await db.invoices.get(tx.invoiceId);
-      if (inv) {
-        await db.invoices.update(inv.id, {
-          totalCents: Math.max(0, inv.totalCents - tx.amountCents),
-        });
-      }
-    }
-    await db.transactions.delete(id);
+  await apiFetch(`/api/transactions/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
   });
+  await invalidateFinanceData();
 }
 
 /* ===========================
@@ -260,103 +155,42 @@ export async function createRecurringExpense(input: {
   dueDay: number;
   categoryId?: string;
 }): Promise<RecurringExpense> {
-  const now = nowIso();
-  const item: RecurringExpense = {
-    id: createId(),
-    name: input.name.trim(),
-    expectedAmountCents: input.expectedAmountCents,
-    dueDay: input.dueDay,
-    categoryId: input.categoryId || undefined,
-    isActive: true,
-    createdAt: now,
-    updatedAt: now,
-  };
-  await db.recurringExpenses.add(item);
-  return item;
+  const created = await apiFetch<RecurringExpense>('/api/recurring-expenses', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+  await invalidateFinanceData();
+  return created;
 }
 
 export async function toggleRecurringExpense(id: string, isActive: boolean): Promise<void> {
-  await db.recurringExpenses.update(id, { isActive, updatedAt: nowIso() });
+  await apiFetch(`/api/recurring-expenses/${encodeURIComponent(id)}/toggle`, {
+    method: 'PATCH',
+    body: JSON.stringify({ isActive }),
+  });
+  await invalidateFinanceData();
 }
 
 export async function deleteRecurringExpense(id: string): Promise<void> {
-  await db.recurringExpenses.delete(id);
+  await apiFetch(`/api/recurring-expenses/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  });
+  await invalidateFinanceData();
 }
 
 /* ===========================
  * BACKUP & RESTORE JSON
  * =========================== */
 export async function exportBackupJson(): Promise<string> {
-  const payload: BackupPayload = {
-    schemaVersion: 1,
-    exportedAt: nowIso(),
-    data: {
-      accounts: await db.accounts.toArray(),
-      piggyBanks: await db.piggyBanks.toArray(),
-      creditCards: await db.creditCards.toArray(),
-      invoices: await db.invoices.toArray(),
-      transactions: await db.transactions.toArray(),
-      recurringExpenses: await db.recurringExpenses.toArray(),
-      debts: await db.debts.toArray(),
-      goals: await db.goals.toArray(),
-      financialPlans: await db.financialPlans.toArray(),
-      categories: await db.categories.toArray(),
-      categorizationRules: await db.categorizationRules.toArray(),
-      importBatches: await db.importBatches.toArray(),
-    },
-  };
+  const payload = await apiFetch<BackupPayload>('/api/backup/export');
   return JSON.stringify(payload, null, 2);
 }
 
 export async function importBackupJson(rawJson: string): Promise<void> {
   const payload = parseBackupJson(rawJson);
-
-  await db.transaction(
-    'rw',
-    [
-      db.accounts,
-      db.piggyBanks,
-      db.creditCards,
-      db.invoices,
-      db.transactions,
-      db.recurringExpenses,
-      db.debts,
-      db.goals,
-      db.financialPlans,
-      db.categories,
-      db.categorizationRules,
-      db.importBatches,
-    ],
-    async () => {
-      await Promise.all([
-        db.accounts.clear(),
-        db.piggyBanks.clear(),
-        db.creditCards.clear(),
-        db.invoices.clear(),
-        db.transactions.clear(),
-        db.recurringExpenses.clear(),
-        db.debts.clear(),
-        db.goals.clear(),
-        db.financialPlans.clear(),
-        db.categories.clear(),
-        db.categorizationRules.clear(),
-        db.importBatches.clear(),
-      ]);
-
-      await Promise.all([
-        db.accounts.bulkAdd(payload.data.accounts),
-        db.piggyBanks.bulkAdd(payload.data.piggyBanks),
-        db.creditCards.bulkAdd(payload.data.creditCards),
-        db.invoices.bulkAdd(payload.data.invoices),
-        db.transactions.bulkAdd(payload.data.transactions),
-        db.recurringExpenses.bulkAdd(payload.data.recurringExpenses),
-        db.debts.bulkAdd(payload.data.debts),
-        db.goals.bulkAdd(payload.data.goals),
-        db.financialPlans.bulkAdd(payload.data.financialPlans),
-        db.categories.bulkAdd(payload.data.categories),
-        db.categorizationRules.bulkAdd(payload.data.categorizationRules),
-        db.importBatches.bulkAdd(payload.data.importBatches),
-      ]);
-    }
-  );
+  await apiFetch('/api/backup/import', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+  await invalidateFinanceData();
 }

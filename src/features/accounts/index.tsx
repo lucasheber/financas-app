@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react';
-import { useLiveQuery } from 'dexie-react-hooks';
-import { db } from '@/db/database';
+import { useEffect, useMemo, useState } from 'react';
+import { useFinanceOverview } from '@/hooks/useFinanceData';
 import { cn } from '@/lib/utils';
 import { ensureDefaultCategories } from '@/services/financeService';
 import { AccountsSection } from './AccountsSection';
@@ -22,14 +21,20 @@ export function AccountsPage() {
     void ensureDefaultCategories();
   }, []);
 
-  const accounts = useLiveQuery(() => db.accounts.filter((a) => !a.isArchived).toArray(), []) ?? [];
-  const piggyBanks =
-    useLiveQuery(() => db.piggyBanks.filter((p) => !p.isArchived).toArray(), []) ?? [];
-  const creditCards =
-    useLiveQuery(() => db.creditCards.filter((c) => !c.isArchived).toArray(), []) ?? [];
-  const invoices = useLiveQuery(() => db.invoices.toArray(), []) ?? [];
-  const transactions = useLiveQuery(() => db.transactions.toArray(), []) ?? [];
-  const recurringExpenses = useLiveQuery(() => db.recurringExpenses.toArray(), []) ?? [];
+  const overview = useFinanceOverview();
+  const accounts = useMemo(
+    () => overview.accounts.filter((a) => !a.isArchived),
+    [overview.accounts]
+  );
+  const piggyBanks = useMemo(
+    () => overview.piggyBanks.filter((p) => !p.isArchived),
+    [overview.piggyBanks]
+  );
+  const creditCards = useMemo(
+    () => overview.creditCards.filter((c) => !c.isArchived),
+    [overview.creditCards]
+  );
+  const { invoices, transactions, recurringExpenses } = overview;
 
   return (
     <div className="space-y-6">

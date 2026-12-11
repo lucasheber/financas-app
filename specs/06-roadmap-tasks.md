@@ -83,3 +83,13 @@ Cada marco (Milestone) abaixo deve ser desenvolvido seguindo a ordem de dependê
 - [x] Criar `capacitor.config.json` apontando para `dist/` com configurações iOS mobile-first e documentar build Xcode no `README.md`.
 - [ ] (No Mac com Xcode) Executar `npm i @capacitor/core @capacitor/cli @capacitor/ios && npx cap add ios && npx cap open ios`.
 - [ ] (Opcional pós-build nativo) Integrar Biometria / Face ID e Share Sheet iOS para `.ofx`.
+
+---
+
+## M8 — Cloud Web, API Separada, PostgreSQL e Auth Google Allowlist (Concluído)
+**Specs de referência:** `08-cloud-api-auth.md`
+- [x] Criar API REST separada em `api/` (Hono + Drizzle ORM + Neon PostgreSQL + Zod) pronta para Cloudflare Workers.
+- [x] Implementar autenticação Google OAuth 2.0 + PKCE + Allowlist estrita de Gmails + sessões com hash SHA-256 em cookie `HttpOnly`.
+- [x] Isolar 100% dos dados financeiros por `user_id` e cobrir todos os serviços financeiros + importação OFX + backup/restore JSON.
+- [x] Migrar frontend (`src/`) de Dexie direto para `apiClient` + `@tanstack/react-query` + tela de Login Google e proxy same-origin `functions/api/[[path]].ts` para Cloudflare Pages.
+- [x] **DoD**: Testes unitários de segurança (allowlist, sessão, isolamento) e build/typecheck verdes no frontend e na API.

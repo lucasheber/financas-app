@@ -25,4 +25,6 @@ Este diretório é a **fonte da verdade** do projeto **Finanças App**.
 | [03-features-dashboard-debts.md](./03-features-dashboard-debts.md) | Tela Inicial (*Saldo Atual × Dívidas Atuais* + *Despesas Mensais*), Configurações de contas no dashboard, Contas/Caixinhas, Cartões e Dívidas |
 | [04-features-investments-plans.md](./04-features-investments-plans.md) | Metas/Objetivos com Caixinhas e previsão em meses, Metas de Investimento e Planos Financeiros (Objetivos, Quitação Avalanche/Bola de Neve, Orçamento e Fluxo de Caixa) |
 | [05-architecture-and-ui.md](./05-architecture-and-ui.md) | Arquitetura frontend local-first (Dexie.js), backup JSON, Design System mobile-first e trilha Web/PWA → iOS (Capacitor) |
-| [06-roadmap-tasks.md](./06-roadmap-tasks.md) | Backlog executável por marcos (M0 a M6) com Definition of Done (DoD) |
+| [06-roadmap-tasks.md](./06-roadmap-tasks.md) | Backlog executável por marcos (M0 a M8) com Definition of Done (DoD) |
+| [07-code-audit-report.md](./07-code-audit-report.md) | Relatório de auditoria profunda de arquitetura, SOLID e performance |
+| [08-cloud-api-auth.md](./08-cloud-api-auth.md) | Arquitetura Cloud Web, API REST separada (Hono/Workers), PostgreSQL (Neon) e Auth Google OAuth 2.0 + Allowlist |

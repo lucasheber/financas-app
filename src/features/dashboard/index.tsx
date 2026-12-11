@@ -12,6 +12,7 @@ import {
   TrendingDown,
   Wallet,
 } from 'lucide-react';
+import { formatReferenceMonthBR } from '@/domain/dates';
 import { projectGoal } from '@/domain/goals';
 import { formatBRL } from '@/domain/money';
 import { useFinanceOverview } from '@/hooks/useFinanceData';
@@ -171,7 +172,7 @@ export function DashboardPage() {
             </div>
             <div>
               <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                Despesas Mensais ({referenceMonth})
+                Despesas Mensais ({formatReferenceMonthBR(referenceMonth)})
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 Fixas/Recorrentes:{' '}

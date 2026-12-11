@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Plus, Repeat, Trash2 } from 'lucide-react';
+import { formatIsoDateBR } from '@/domain/dates';
 import { formatBRL, parseCurrencyToCents } from '@/domain/money';
 import type { Account, CreditCard, RecurringExpense, Transaction } from '@/domain/types';
 import {
@@ -291,7 +292,7 @@ export function TransactionsAndRecurringSection({
                       </span>
                     )}
                   </p>
-                  <p className="text-xs text-slate-400">{tx.date}</p>
+                  <p className="text-xs text-slate-400">{formatIsoDateBR(tx.date)}</p>
                 </div>
                 <div className="flex items-center gap-3">
                   <span

@@ -1,5 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { CheckCircle2, CreditCard, Plus, Scale, Trash2 } from 'lucide-react';
+import { formatIsoDateBR, formatReferenceMonthBR } from '@/domain/dates';
 import { formatBRL, parseCurrencyToCents } from '@/domain/money';
 import type { DebtType } from '@/domain/types';
 import { useFinanceOverview } from '@/hooks/useFinanceData';
@@ -144,9 +145,11 @@ export function DebtsPage() {
                 <div key={inv.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
                   <div>
                     <p className="font-semibold text-slate-800 dark:text-slate-100">
-                      {card?.name ?? 'Cartão'} • {inv.referenceMonth}
+                      {card?.name ?? 'Cartão'} • {formatReferenceMonthBR(inv.referenceMonth)}
                     </p>
-                    <p className="text-xs text-slate-400">Vencimento: {inv.dueDate}</p>
+                    <p className="text-xs text-slate-400">
+                      Vencimento: {formatIsoDateBR(inv.dueDate)}
+                    </p>
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="font-bold tabular-nums text-rose-600 dark:text-rose-400">

@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Plus, Repeat, Trash2 } from 'lucide-react';
+import { MoneyInput } from '@/components/ui/MoneyInput';
 import { formatBRL, parseCurrencyToCents } from '@/domain/money';
 import type { Account, CreditCard, RecurringExpense, Transaction } from '@/domain/types';
 import {
@@ -126,13 +127,10 @@ export function TransactionsAndRecurringSection({
             className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm dark:border-slate-700 dark:bg-slate-950"
           />
 
-          <input
-            type="text"
-            inputMode="decimal"
-            placeholder="Valor (ex: 150,00)"
+          <MoneyInput
             value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm tabular-nums dark:border-slate-700 dark:bg-slate-950"
+            onChange={setAmount}
+            placeholder="Valor (ex: 150,00)"
           />
 
           <select
@@ -221,13 +219,11 @@ export function TransactionsAndRecurringSection({
             onChange={(e) => setRecName(e.target.value)}
             className="min-h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs dark:border-slate-700 dark:bg-slate-950"
           />
-          <input
-            type="text"
-            inputMode="decimal"
-            placeholder="Valor mensal (ex: 1800,00)"
+          <MoneyInput
             value={recAmount}
-            onChange={(e) => setRecAmount(e.target.value)}
-            className="min-h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs tabular-nums dark:border-slate-700 dark:bg-slate-950"
+            onChange={setRecAmount}
+            placeholder="Valor mensal (ex: 1800,00)"
+            inputClassName="min-h-10 text-xs"
           />
           <input
             type="number"

@@ -3,6 +3,11 @@ const brlFormatter = new Intl.NumberFormat('pt-BR', {
   currency: 'BRL',
 });
 
+const brlInputFormatter = new Intl.NumberFormat('pt-BR', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
 export function assertCents(value: number, label = 'value'): void {
   if (!Number.isInteger(value)) {
     throw new Error(`Expected integer cents for ${label}, received ${value}`);
@@ -15,7 +20,15 @@ export function formatBRL(cents: number): string {
 }
 
 /**
- * Converte string monetária ("1.234,56", "-45.90", "R$ 150,00") para inteiro em centavos
+ * Formata centavos inteiros para exibição editável em inputs BRL (ex: 123456 -> "1.234,56").
+ */
+export function formatCentsToInput(cents: number): string {
+  assertCents(cents, 'cents');
+  return brlInputFormatter.format(cents / 100);
+}
+
+/**
+ * Converte string monetária ("200", "1.200", "1.234,56", "-45.90", "R$ 150,00") para inteiro em centavos
  * sem usar aritmética de ponto flutuante.
  */
 export function parseCurrencyToCents(raw: string): number {
@@ -40,6 +53,9 @@ export function parseCurrencyToCents(raw: string): number {
     }
   } else if (hasComma) {
     normalized = unsigned.replace(',', '.');
+  } else if (hasDot && /^\d{1,3}(\.\d{3})+$/.test(unsigned)) {
+    // Formato brasileiro de milhar sem vírgula (ex: "1.200" ou "1.250.000")
+    normalized = unsigned.replace(/\./g, '');
   }
 
   if (!/^\d+(\.\d{1,2})?$/.test(normalized)) {
@@ -49,6 +65,48 @@ export function parseCurrencyToCents(raw: string): number {
   const [wholePart, fracPart = ''] = normalized.split('.');
   const cents = Number(wholePart) * 100 + Number(fracPart.padEnd(2, '0'));
   return isNegative ? -cents : cents;
+}
+
+/**
+ * Sanitiza digitação em campo monetário BRL permitindo digitação natural
+ * (ex: "200" = R$ 200,00; "200,50" = R$ 200,50; "1.200,00" = R$ 1.200,00).
+ */
+export function sanitizeCurrencyInput(raw: string, allowNegative = false): string {
+  const trimmed = raw.replace(/[R$\s]/g, '');
+  if (!trimmed) return '';
+
+  const isNeg = allowNegative && trimmed.startsWith('-');
+  const body = trimmed.replace(/[^0-9.,]/g, '');
+
+  const firstComma = body.indexOf(',');
+  let sanitized = body;
+  if (firstComma !== -1) {
+    const intPart = body.slice(0, firstComma).replace(/,/g, '');
+    const decPart = body
+      .slice(firstComma + 1)
+      .replace(/[.,]/g, '')
+      .slice(0, 2);
+    sanitized = `${intPart},${decPart}`;
+  }
+
+  return isNeg ? `-${sanitized}` : sanitized;
+}
+
+/**
+ * Formata o valor digitado ao sair do campo (blur) para padrão BRL ("200" -> "200,00", "1500" -> "1.500,00").
+ */
+export function formatCurrencyInputOnBlur(raw: string, allowNegative = false): string {
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed === '-') return '';
+  try {
+    const cents = parseCurrencyToCents(trimmed);
+    if (!allowNegative && cents < 0) {
+      return formatCentsToInput(Math.abs(cents));
+    }
+    return formatCentsToInput(cents);
+  } catch {
+    return trimmed;
+  }
 }
 
 export function addCents(...values: number[]): number {

@@ -10,11 +10,12 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
+import { MoneyInput } from '@/components/ui/MoneyInput';
 import {
   calculateAccountBalanceCents,
   computeAdjustedInitialBalanceCents,
 } from '@/domain/balances';
-import { formatBRL, parseCurrencyToCents } from '@/domain/money';
+import { formatBRL, formatCentsToInput, parseCurrencyToCents } from '@/domain/money';
 import type { Account, AccountType, PiggyBank, Transaction } from '@/domain/types';
 import {
   createAccount,
@@ -41,13 +42,13 @@ export function AccountsSection({ accounts, piggyBanks, transactions }: Props) {
   const [name, setName] = useState('');
   const [institution, setInstitution] = useState('');
   const [type, setType] = useState<AccountType>('checking');
-  const [initialBalance, setInitialBalance] = useState('0,00');
+  const [initialBalance, setInitialBalance] = useState('');
   const [showInDashboard, setShowInDashboard] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const [piggyAccountId, setPiggyAccountId] = useState<string | null>(null);
   const [piggyName, setPiggyName] = useState('');
-  const [piggyBalance, setPiggyBalance] = useState('0,00');
+  const [piggyBalance, setPiggyBalance] = useState('');
   const [piggyYield, setPiggyYield] = useState('100% CDI');
 
   const [editingBalanceAccountId, setEditingBalanceAccountId] = useState<string | null>(null);
@@ -57,7 +58,7 @@ export function AccountsSection({ accounts, piggyBanks, transactions }: Props) {
   function handleStartEditBalance(acc: Account, currentBalanceCents: number) {
     setError(null);
     setEditingBalanceAccountId(acc.id);
-    setEditingBalanceValue((currentBalanceCents / 100).toFixed(2).replace('.', ','));
+    setEditingBalanceValue(formatCentsToInput(currentBalanceCents));
   }
 
   async function handleSaveBalance(e: FormEvent, acc: Account) {
@@ -99,7 +100,7 @@ export function AccountsSection({ accounts, piggyBanks, transactions }: Props) {
       });
       setName('');
       setInstitution('');
-      setInitialBalance('0,00');
+      setInitialBalance('');
     } catch {
       setError('Valor de saldo inicial inválido. Ex: 1500,00');
     }
@@ -118,7 +119,7 @@ export function AccountsSection({ accounts, piggyBanks, transactions }: Props) {
         showInDashboard: false,
       });
       setPiggyName('');
-      setPiggyBalance('0,00');
+      setPiggyBalance('');
       setPiggyAccountId(null);
     } catch {
       setError('Valor da caixinha inválido. Ex: 500,00');
@@ -159,13 +160,11 @@ export function AccountsSection({ accounts, piggyBanks, transactions }: Props) {
               </option>
             ))}
           </select>
-          <input
-            type="text"
-            inputMode="decimal"
-            placeholder="Saldo inicial (ex: 1500,00)"
+          <MoneyInput
             value={initialBalance}
-            onChange={(e) => setInitialBalance(e.target.value)}
-            className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm tabular-nums text-slate-900 outline-none focus:border-violet-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+            onChange={setInitialBalance}
+            allowNegative
+            placeholder="Saldo inicial (ex: 1500,00)"
           />
         </div>
 
@@ -292,14 +291,13 @@ export function AccountsSection({ accounts, piggyBanks, transactions }: Props) {
                       >
                         Novo saldo atual de {acc.name} (R$)
                       </label>
-                      <input
+                      <MoneyInput
                         id={`edit-balance-${acc.id}`}
-                        type="text"
-                        inputMode="decimal"
                         value={editingBalanceValue}
-                        onChange={(e) => setEditingBalanceValue(e.target.value)}
+                        onChange={setEditingBalanceValue}
+                        allowNegative
                         placeholder="Ex: 1500,00"
-                        className="min-h-11 w-full rounded-xl border border-emerald-300 bg-white px-3.5 text-sm tabular-nums text-slate-900 outline-none focus:border-emerald-500 dark:border-emerald-700 dark:bg-slate-950 dark:text-slate-100"
+                        inputClassName="border-emerald-300 bg-white focus:border-emerald-500 dark:border-emerald-700"
                       />
                     </div>
                     <button
@@ -334,13 +332,11 @@ export function AccountsSection({ accounts, piggyBanks, transactions }: Props) {
                       onChange={(e) => setPiggyName(e.target.value)}
                       className="min-h-10 rounded-lg border border-slate-200 bg-white px-3 text-xs dark:border-slate-700 dark:bg-slate-950"
                     />
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      placeholder="Saldo atual (ex: 500,00)"
+                    <MoneyInput
                       value={piggyBalance}
-                      onChange={(e) => setPiggyBalance(e.target.value)}
-                      className="min-h-10 rounded-lg border border-slate-200 bg-white px-3 text-xs tabular-nums dark:border-slate-700 dark:bg-slate-950"
+                      onChange={setPiggyBalance}
+                      placeholder="Saldo atual (ex: 500,00)"
+                      inputClassName="min-h-10 rounded-lg bg-white text-xs"
                     />
                     <input
                       type="text"

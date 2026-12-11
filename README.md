@@ -22,39 +22,74 @@ Toda regra de negócio, contrato de dados e arquitetura nasce primeiro em [`spec
 3. [`specs/02-ofx-import-spec.md`](./specs/02-ofx-import-spec.md) — Parser OFX, deduplicação e critérios Gherkin
 4. [`specs/03-features-dashboard-debts.md`](./specs/03-features-dashboard-debts.md) — Tela Inicial (*Saldo × Dívidas*), Configurações, Contas/Cartões e Dívidas
 5. [`specs/04-features-investments-plans.md`](./specs/04-features-investments-plans.md) — Metas/Objetivos com Caixinhas e Planos Financeiros
-6. [`specs/05-architecture-and-ui.md`](./specs/05-architecture-and-ui.md) — Arquitetura frontend, Dexie.js e trilha PWA → iOS (Capacitor)
-7. [`specs/06-roadmap-tasks.md`](./specs/06-roadmap-tasks.md) — Roadmap executável (M0 a M7)
+6. [`specs/05-architecture-and-ui.md`](./specs/05-architecture-and-ui.md) — Arquitetura frontend e trilha PWA → iOS (Capacitor)
+7. [`specs/06-roadmap-tasks.md`](./specs/06-roadmap-tasks.md) — Roadmap executável (M0 a M8)
+8. [`specs/08-cloud-api-auth.md`](./specs/08-cloud-api-auth.md) — Arquitetura Cloud Web, API separada (Hono/Workers), Neon PostgreSQL e Auth Google Allowlist
 
 ---
 
 ## Stack Técnica
 
-- **React 19 + TypeScript (strict) + Vite**
-- **Tailwind CSS v4** + estrutura pronta para **shadcn/ui** + **Lucide Icons** + **Recharts**
-- **Dexie.js** (IndexedDB) + **Zod**
-- **Vitest** + **Testing Library**
-- **PWA / iOS-ready** (safe-areas, Bottom Tab Bar mobile-first, preparado para `@capacitor/ios`)
+- **Frontend**: React 19 + TypeScript (strict) + Vite + Tailwind CSS v4 + TanStack Query + Zod
+- **API Separada (`api/`)**: Cloudflare Workers + Hono + Drizzle ORM + Zod
+- **Banco de Dados**: Neon PostgreSQL (Serverless, plano gratuito $0/mês)
+- **Autenticação**: Google OAuth 2.0 + PKCE + Allowlist estrita de Gmails + Sessões SHA-256 em cookie `HttpOnly`
+- **Testes**: Vitest + Testing Library (32 testes entre domínio, UI e segurança da API)
+- **PWA / iOS-ready**: safe-areas, Bottom Tab Bar mobile-first, proxy same-origin `functions/api/[[path]].ts` e `@capacitor/ios`
 
 ---
 
-## Como Rodar Localmente
+## Como Rodar Localmente (Frontend + API + Neon)
 
 ```bash
-# Instalar dependências
+# 1. Instalar dependências do frontend e da API
 npm install
+npm --prefix api install
 
-# Rodar servidor de desenvolvimento
+# 2. Configurar variáveis locais da API
+cp api/.dev.vars.example api/.dev.vars
+# Preencha DATABASE_URL (Neon), GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET e ALLOWED_EMAILS
+
+# 3. Criar as tabelas no PostgreSQL (Neon)
+DATABASE_URL="sua-url-neon" npm --prefix api run db:push
+
+# 4. Rodar API (porta 8787) e Frontend (porta 5173 com proxy /api -> 8787)
+npm --prefix api run dev
 npm run dev
 
-# Verificar tipos TypeScript
-npm run typecheck
-
-# Executar testes unitários
-npm run test:run
-
-# Build de produção
-npm run build
+# 5. Qualidade (typecheck, testes e build)
+npm run typecheck && npm run test:run && npm run build
+npm --prefix api run typecheck && npm --prefix api run test:run
 ```
+
+---
+
+## Deploy Web 100% Gratuito (R$ 0/mês — Cloudflare + Neon)
+
+1. **Banco de Dados (Neon — $0/mês)**:
+   - Crie uma conta em [neon.tech](https://neon.tech), crie o projeto `financas-app` e copie a `DATABASE_URL`.
+   - Rode `DATABASE_URL="sua-url-neon" npm --prefix api run db:push` para criar todas as tabelas.
+2. **Google Cloud OAuth 2.0 ($0)**:
+   - No [Google Cloud Console](https://console.cloud.google.com/apis/credentials), configure a **Tela de Consentimento OAuth** em modo **Testing** e adicione seus Gmails em **Test Users**.
+   - Crie uma credencial **OAuth Client ID (Web Application)** com Redirect URI autorizado:
+     - Produção: `https://<seu-app>.pages.dev/api/auth/google/callback`
+     - Local: `http://localhost:5173/api/auth/google/callback`
+3. **API Separada (Cloudflare Workers — $0/mês)**:
+   ```bash
+   cd api
+   npx wrangler login
+   npx wrangler secret put DATABASE_URL
+   npx wrangler secret put GOOGLE_CLIENT_ID
+   npx wrangler secret put GOOGLE_CLIENT_SECRET
+   npx wrangler secret put ALLOWED_EMAILS   # ex: voce@gmail.com,outro@gmail.com
+   npx wrangler secret put WEB_ORIGIN       # ex: https://financas-app.pages.dev
+   npm run deploy
+   ```
+   Copie a URL gerada do Worker (ex: `https://financas-api.<subdominio>.workers.dev`).
+4. **Frontend + Proxy Same-Origin (Cloudflare Pages — $0/mês)**:
+   - Conecte este repositório no **Cloudflare Pages** com Build command `npm run build` e Output directory `dist`.
+   - Em *Settings → Environment variables*, adicione `API_ORIGIN` apontando para a URL do Worker (ou configure um *Service Binding* chamado `API` para `financas-api`).
+   - O arquivo [`functions/api/[[path]].ts`](./functions/api/[[path]].ts) faz o proxy same-origin `/api/*`, garantindo cookies `HttpOnly; SameSite=Lax` funcionando perfeitamente no Chrome e no **Safari/iPhone PWA**.
 
 ---
 

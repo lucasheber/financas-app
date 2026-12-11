@@ -34,5 +34,5 @@ Este arquivo mantém o contexto permanente, preferências do usuário e regras a
 ---
 
 ## 3. Estado Atual do Projeto
-- **Concluídos**: M0 (Fundação SDD & UI), M1 (Contas, Caixinhas, Cartões, Lançamentos, Fixas e Backup JSON), M2 (Motor OFX 1.x/2.x + Deduplicação + Preview + Desfazer), M3 (Tela Inicial + Dívidas), M4 (Metas & Caixinhas + Simulador), M5 (Planos: Avalanche × Bola de Neve, Fluxo de Caixa 3/6/12m e Plano de Metas), M6 (Auditoria Profunda — ver `specs/07-code-audit-report.md`), M7 (Configuração Capacitor iOS pronta para Xcode).
-- **Testes**: 7 suítes / 22 testes unitários e smoke passando em Vitest.
+- **Concluídos**: M0 (Fundação SDD & UI), M1 (Contas, Caixinhas, Cartões, Lançamentos, Fixas e Backup JSON), M2 (Motor OFX 1.x/2.x + Deduplicação + Preview + Desfazer), M3 (Tela Inicial + Dívidas), M4 (Metas & Caixinhas + Simulador), M5 (Planos: Avalanche × Bola de Neve, Fluxo de Caixa 3/6/12m e Plano de Metas), M6 (Auditoria Profunda — ver `specs/07-code-audit-report.md`), M7 (Configuração Capacitor iOS pronta para Xcode), M8 (Cloud Web + API REST separada em `api/` com Hono/Drizzle/Neon Postgres + Auth Google OAuth 2.0 com Allowlist estrita de Gmails + Proxy Cloudflare Pages `functions/api/[[path]].ts`).
+- **Testes**: 9 suítes / 32 testes unitários, smoke e segurança da API passando em Vitest.

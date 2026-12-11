@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { CreditCard as CardIcon, Plus, Trash2 } from 'lucide-react';
+import { FormField } from '@/components/ui/FormField';
 import { formatBRL, parseCurrencyToCents } from '@/domain/money';
 import type { CreditCard, Invoice } from '@/domain/types';
 import { createCreditCard, deleteCreditCard } from '@/services/financeService';
@@ -50,46 +51,61 @@ export function CreditCardsSection({ creditCards, invoices }: Props) {
           Novo Cartão de Crédito
         </h2>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          <input
-            type="text"
-            placeholder="Nome (ex: Nubank Roxo)"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm dark:border-slate-700 dark:bg-slate-950"
-          />
-          <input
-            type="text"
-            placeholder="Banco (opcional)"
-            value={institution}
-            onChange={(e) => setInstitution(e.target.value)}
-            className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm dark:border-slate-700 dark:bg-slate-950"
-          />
-          <input
-            type="text"
-            inputMode="decimal"
-            placeholder="Limite (ex: 5000,00)"
-            value={limit}
-            onChange={(e) => setLimit(e.target.value)}
-            className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm tabular-nums dark:border-slate-700 dark:bg-slate-950"
-          />
-          <input
-            type="number"
-            min={1}
-            max={31}
-            placeholder="Dia fechamento"
-            value={closingDay}
-            onChange={(e) => setClosingDay(e.target.value)}
-            className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm dark:border-slate-700 dark:bg-slate-950"
-          />
-          <input
-            type="number"
-            min={1}
-            max={31}
-            placeholder="Dia vencimento"
-            value={dueDay}
-            onChange={(e) => setDueDay(e.target.value)}
-            className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm dark:border-slate-700 dark:bg-slate-950"
-          />
+          <FormField id="card-name" label="Nome do cartão">
+            <input
+              id="card-name"
+              type="text"
+              placeholder="Ex: Nubank Roxo"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm dark:border-slate-700 dark:bg-slate-950"
+            />
+          </FormField>
+          <FormField id="card-institution" label="Banco (opcional)">
+            <input
+              id="card-institution"
+              type="text"
+              placeholder="Ex: Nubank"
+              value={institution}
+              onChange={(e) => setInstitution(e.target.value)}
+              className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm dark:border-slate-700 dark:bg-slate-950"
+            />
+          </FormField>
+          <FormField id="card-limit" label="Limite (R$)">
+            <input
+              id="card-limit"
+              type="text"
+              inputMode="decimal"
+              placeholder="Ex: 5000,00"
+              value={limit}
+              onChange={(e) => setLimit(e.target.value)}
+              className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm tabular-nums dark:border-slate-700 dark:bg-slate-950"
+            />
+          </FormField>
+          <FormField id="card-closing-day" label="Dia fechamento">
+            <input
+              id="card-closing-day"
+              type="number"
+              min={1}
+              max={31}
+              placeholder="Ex: 10"
+              value={closingDay}
+              onChange={(e) => setClosingDay(e.target.value)}
+              className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm dark:border-slate-700 dark:bg-slate-950"
+            />
+          </FormField>
+          <FormField id="card-due-day" label="Dia vencimento">
+            <input
+              id="card-due-day"
+              type="number"
+              min={1}
+              max={31}
+              placeholder="Ex: 17"
+              value={dueDay}
+              onChange={(e) => setDueDay(e.target.value)}
+              className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm dark:border-slate-700 dark:bg-slate-950"
+            />
+          </FormField>
         </div>
         <div className="mt-4 flex justify-end">
           <button

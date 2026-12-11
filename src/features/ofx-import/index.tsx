@@ -9,6 +9,7 @@ import {
   RotateCcw,
   Sparkles,
 } from 'lucide-react';
+import { FormField } from '@/components/ui/FormField';
 import { formatBRL } from '@/domain/money';
 import {
   decodeOfxBuffer,
@@ -190,40 +191,46 @@ export function OfxImportPage() {
               )}
             </div>
 
-            <div className="flex flex-wrap gap-2">
-              <select
-                value={targetType}
-                onChange={(e) => {
-                  const nextType = e.target.value as 'account' | 'credit_card';
-                  setTargetType(nextType);
-                  setTargetId(
-                    nextType === 'credit_card' ? creditCards[0]?.id ?? '' : accounts[0]?.id ?? ''
-                  );
-                }}
-                className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold dark:border-slate-700 dark:bg-slate-950"
-              >
-                <option value="account">Conta Bancária</option>
-                <option value="credit_card">Cartão de Crédito</option>
-              </select>
+            <div className="flex flex-wrap gap-3">
+              <FormField id="ofx-target-type" label="Tipo de destino">
+                <select
+                  id="ofx-target-type"
+                  value={targetType}
+                  onChange={(e) => {
+                    const nextType = e.target.value as 'account' | 'credit_card';
+                    setTargetType(nextType);
+                    setTargetId(
+                      nextType === 'credit_card' ? creditCards[0]?.id ?? '' : accounts[0]?.id ?? ''
+                    );
+                  }}
+                  className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold dark:border-slate-700 dark:bg-slate-950"
+                >
+                  <option value="account">Conta Bancária</option>
+                  <option value="credit_card">Cartão de Crédito</option>
+                </select>
+              </FormField>
 
-              <select
-                value={targetId}
-                onChange={(e) => setTargetId(e.target.value)}
-                className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold dark:border-slate-700 dark:bg-slate-950"
-              >
-                <option value="">Selecionar destino...</option>
-                {targetType === 'account'
-                  ? accounts.map((a) => (
-                      <option key={a.id} value={a.id}>
-                        {a.name}
-                      </option>
-                    ))
-                  : creditCards.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
-                    ))}
-              </select>
+              <FormField id="ofx-target-id" label="Conta / Cartão destino">
+                <select
+                  id="ofx-target-id"
+                  value={targetId}
+                  onChange={(e) => setTargetId(e.target.value)}
+                  className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold dark:border-slate-700 dark:bg-slate-950"
+                >
+                  <option value="">Selecionar destino...</option>
+                  {targetType === 'account'
+                    ? accounts.map((a) => (
+                        <option key={a.id} value={a.id}>
+                          {a.name}
+                        </option>
+                      ))
+                    : creditCards.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))}
+                </select>
+              </FormField>
             </div>
           </div>
 

@@ -14,6 +14,7 @@ import {
   Trash2,
   TrendingUp,
 } from 'lucide-react';
+import { FormField } from '@/components/ui/FormField';
 import { projectGoal } from '@/domain/goals';
 import { formatBRL, parseCurrencyToCents } from '@/domain/money';
 import type { GoalCategory } from '@/domain/types';
@@ -144,70 +145,88 @@ export function InvestmentsPage() {
         </h2>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          <input
-            type="text"
-            placeholder="Objetivo (ex: Pedaleira Guitarra)"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm dark:border-slate-700 dark:bg-slate-950"
-          />
+          <FormField id="goal-name" label="Nome do objetivo">
+            <input
+              id="goal-name"
+              type="text"
+              placeholder="Ex: Pedaleira Guitarra"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm dark:border-slate-700 dark:bg-slate-950"
+            />
+          </FormField>
 
-          <select
-            value={category}
-            onChange={(e) => setCategory(e.target.value as GoalCategory)}
-            className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
-          >
-            <option value="purchase">Compra / Equipamento</option>
-            <option value="emergency_fund">Reserva de Emergência</option>
-            <option value="travel">Viagem</option>
-            <option value="investment">Investimento</option>
-            <option value="retirement">Aposentadoria</option>
-            <option value="custom">Outro</option>
-          </select>
+          <FormField id="goal-category" label="Categoria">
+            <select
+              id="goal-category"
+              value={category}
+              onChange={(e) => setCategory(e.target.value as GoalCategory)}
+              className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
+            >
+              <option value="purchase">Compra / Equipamento</option>
+              <option value="emergency_fund">Reserva de Emergência</option>
+              <option value="travel">Viagem</option>
+              <option value="investment">Investimento</option>
+              <option value="retirement">Aposentadoria</option>
+              <option value="custom">Outro</option>
+            </select>
+          </FormField>
 
-          <select
-            value={piggyBankId}
-            onChange={(e) => handleSelectPiggyBank(e.target.value)}
-            className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
-          >
-            <option value="">Vincular Caixinha (opcional)...</option>
-            {piggyBanks.map((pb) => {
-              const acc = accounts.find((a) => a.id === pb.accountId);
-              return (
-                <option key={pb.id} value={pb.id}>
-                  {acc ? `${acc.name} • ` : ''}
-                  {pb.name} ({formatBRL(pb.balanceCents)})
-                </option>
-              );
-            })}
-          </select>
+          <FormField id="goal-piggy-bank" label="Caixinha vinculada (opcional)">
+            <select
+              id="goal-piggy-bank"
+              value={piggyBankId}
+              onChange={(e) => handleSelectPiggyBank(e.target.value)}
+              className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
+            >
+              <option value="">Sem vínculo...</option>
+              {piggyBanks.map((pb) => {
+                const acc = accounts.find((a) => a.id === pb.accountId);
+                return (
+                  <option key={pb.id} value={pb.id}>
+                    {acc ? `${acc.name} • ` : ''}
+                    {pb.name} ({formatBRL(pb.balanceCents)})
+                  </option>
+                );
+              })}
+            </select>
+          </FormField>
 
-          <input
-            type="text"
-            inputMode="decimal"
-            placeholder="Valor da meta (ex: 2000,00)"
-            value={targetAmount}
-            onChange={(e) => setTargetAmount(e.target.value)}
-            className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm tabular-nums dark:border-slate-700 dark:bg-slate-950"
-          />
+          <FormField id="goal-target" label="Valor da meta (R$)">
+            <input
+              id="goal-target"
+              type="text"
+              inputMode="decimal"
+              placeholder="Ex: 2000,00"
+              value={targetAmount}
+              onChange={(e) => setTargetAmount(e.target.value)}
+              className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm tabular-nums dark:border-slate-700 dark:bg-slate-950"
+            />
+          </FormField>
 
-          <input
-            type="text"
-            inputMode="decimal"
-            placeholder="Já tenho (ex: 500,00)"
-            value={currentAmount}
-            onChange={(e) => setCurrentAmount(e.target.value)}
-            className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm tabular-nums dark:border-slate-700 dark:bg-slate-950"
-          />
+          <FormField id="goal-current" label="Valor já acumulado (R$)">
+            <input
+              id="goal-current"
+              type="text"
+              inputMode="decimal"
+              placeholder="Ex: 500,00"
+              value={currentAmount}
+              onChange={(e) => setCurrentAmount(e.target.value)}
+              className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm tabular-nums dark:border-slate-700 dark:bg-slate-950"
+            />
+          </FormField>
 
-          <input
-            type="text"
-            inputMode="decimal"
-            placeholder="Aporte mensal (ex: 150,00)"
-            value={monthlyContribution}
-            onChange={(e) => setMonthlyContribution(e.target.value)}
-            className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm tabular-nums dark:border-slate-700 dark:bg-slate-950"
-          />
+          <FormField id="goal-monthly" label="Aporte mensal (R$)">
+            <input
+              id="goal-monthly"
+              type="text"
+              inputMode="decimal"
+              placeholder="Ex: 150,00"
+              value={monthlyContribution}
+              onChange={(e) => setMonthlyContribution(e.target.value)}
+              className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm tabular-nums dark:border-slate-700 dark:bg-slate-950"
+            />
+          </FormField>
         </div>
 
         {/* Ícone, Cor e Rendimento opcional */}

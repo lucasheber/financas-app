@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Plus, Repeat, Trash2 } from 'lucide-react';
+import { FormField } from '@/components/ui/FormField';
 import { formatBRL, parseCurrencyToCents } from '@/domain/money';
 import type { Account, CreditCard, RecurringExpense, Transaction } from '@/domain/types';
 import {
@@ -109,57 +110,72 @@ export function TransactionsAndRecurringSection({
         </h2>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          <select
-            value={txType}
-            onChange={(e) => setTxType(e.target.value as 'expense' | 'income')}
-            className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
-          >
-            <option value="expense">Despesa</option>
-            <option value="income">Receita</option>
-          </select>
+          <FormField id="tx-type" label="Tipo">
+            <select
+              id="tx-type"
+              value={txType}
+              onChange={(e) => setTxType(e.target.value as 'expense' | 'income')}
+              className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
+            >
+              <option value="expense">Despesa</option>
+              <option value="income">Receita</option>
+            </select>
+          </FormField>
 
-          <input
-            type="text"
-            placeholder="Descrição (ex: Mercado)"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm dark:border-slate-700 dark:bg-slate-950"
-          />
+          <FormField id="tx-description" label="Descrição">
+            <input
+              id="tx-description"
+              type="text"
+              placeholder="Ex: Mercado"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm dark:border-slate-700 dark:bg-slate-950"
+            />
+          </FormField>
 
-          <input
-            type="text"
-            inputMode="decimal"
-            placeholder="Valor (ex: 150,00)"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm tabular-nums dark:border-slate-700 dark:bg-slate-950"
-          />
+          <FormField id="tx-amount" label="Valor (R$)">
+            <input
+              id="tx-amount"
+              type="text"
+              inputMode="decimal"
+              placeholder="Ex: 150,00"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm tabular-nums dark:border-slate-700 dark:bg-slate-950"
+            />
+          </FormField>
 
-          <select
-            value={target}
-            onChange={(e) => setTarget(e.target.value)}
-            className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
-          >
-            <option value="">Selecionar Conta/Cartão...</option>
-            {accounts.map((a) => (
-              <option key={a.id} value={`acc:${a.id}`}>
-                Conta: {a.name}
-              </option>
-            ))}
-            {txType === 'expense' &&
-              creditCards.map((c) => (
-                <option key={c.id} value={`cc:${c.id}`}>
-                  Cartão: {c.name}
+          <FormField id="tx-target" label="Conta ou Cartão">
+            <select
+              id="tx-target"
+              value={target}
+              onChange={(e) => setTarget(e.target.value)}
+              className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
+            >
+              <option value="">Selecionar Conta/Cartão...</option>
+              {accounts.map((a) => (
+                <option key={a.id} value={`acc:${a.id}`}>
+                  Conta: {a.name}
                 </option>
               ))}
-          </select>
+              {txType === 'expense' &&
+                creditCards.map((c) => (
+                  <option key={c.id} value={`cc:${c.id}`}>
+                    Cartão: {c.name}
+                  </option>
+                ))}
+            </select>
+          </FormField>
 
-          <input
-            type="date"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-            className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
-          />
+          <FormField id="tx-date" label="Data">
+            <input
+              id="tx-date"
+              type="date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+              className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
+            />
+          </FormField>
         </div>
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
@@ -213,31 +229,40 @@ export function TransactionsAndRecurringSection({
           <strong>Dívidas Atuais</strong>.
         </p>
 
-        <form onSubmit={handleAddRecurring} className="mt-4 grid gap-2 sm:grid-cols-4">
-          <input
-            type="text"
-            placeholder="Nome (ex: Aluguel, Internet)"
-            value={recName}
-            onChange={(e) => setRecName(e.target.value)}
-            className="min-h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs dark:border-slate-700 dark:bg-slate-950"
-          />
-          <input
-            type="text"
-            inputMode="decimal"
-            placeholder="Valor mensal (ex: 1800,00)"
-            value={recAmount}
-            onChange={(e) => setRecAmount(e.target.value)}
-            className="min-h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs tabular-nums dark:border-slate-700 dark:bg-slate-950"
-          />
-          <input
-            type="number"
-            min={1}
-            max={31}
-            placeholder="Dia venc."
-            value={recDueDay}
-            onChange={(e) => setRecDueDay(e.target.value)}
-            className="min-h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs dark:border-slate-700 dark:bg-slate-950"
-          />
+        <form onSubmit={handleAddRecurring} className="mt-4 grid items-end gap-2 sm:grid-cols-4">
+          <FormField id="rec-name" label="Despesa fixa">
+            <input
+              id="rec-name"
+              type="text"
+              placeholder="Ex: Aluguel, Internet"
+              value={recName}
+              onChange={(e) => setRecName(e.target.value)}
+              className="min-h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs dark:border-slate-700 dark:bg-slate-950"
+            />
+          </FormField>
+          <FormField id="rec-amount" label="Valor mensal (R$)">
+            <input
+              id="rec-amount"
+              type="text"
+              inputMode="decimal"
+              placeholder="Ex: 1800,00"
+              value={recAmount}
+              onChange={(e) => setRecAmount(e.target.value)}
+              className="min-h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs tabular-nums dark:border-slate-700 dark:bg-slate-950"
+            />
+          </FormField>
+          <FormField id="rec-due-day" label="Dia vencimento">
+            <input
+              id="rec-due-day"
+              type="number"
+              min={1}
+              max={31}
+              placeholder="Ex: 10"
+              value={recDueDay}
+              onChange={(e) => setRecDueDay(e.target.value)}
+              className="min-h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs dark:border-slate-700 dark:bg-slate-950"
+            />
+          </FormField>
           <button
             type="submit"
             className="min-h-10 rounded-xl bg-amber-500 px-3 text-xs font-semibold text-white hover:bg-amber-600"

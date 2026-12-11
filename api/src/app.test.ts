@@ -28,6 +28,19 @@ describe('Segurança HTTP da API (financas-api)', () => {
     expect(res.status).toBe(401);
   });
 
+  it('bloqueia atualização de saldo de conta sem sessão (PATCH /api/accounts/:id)', async () => {
+    const res = await app.request(
+      '/api/accounts/acc-1',
+      {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ initialBalanceCents: 250000 }),
+      },
+      TEST_ENV
+    );
+    expect(res.status).toBe(401);
+  });
+
   it('bloqueia CSRF quando Origin não coincide com WEB_ORIGIN em método mutável', async () => {
     const res = await app.request(
       '/api/accounts',

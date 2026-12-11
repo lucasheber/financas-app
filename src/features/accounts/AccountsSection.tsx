@@ -1,6 +1,19 @@
 import { useState, type FormEvent } from 'react';
-import { Eye, EyeOff, PiggyBank as PiggyBankIcon, Plus, Trash2, Wallet } from 'lucide-react';
-import { calculateAccountBalanceCents } from '@/domain/balances';
+import {
+  Check,
+  Eye,
+  EyeOff,
+  Pencil,
+  PiggyBank as PiggyBankIcon,
+  Plus,
+  Trash2,
+  Wallet,
+  X,
+} from 'lucide-react';
+import {
+  calculateAccountBalanceCents,
+  computeAdjustedInitialBalanceCents,
+} from '@/domain/balances';
 import { formatBRL, parseCurrencyToCents } from '@/domain/money';
 import type { Account, AccountType, PiggyBank, Transaction } from '@/domain/types';
 import {
@@ -8,6 +21,7 @@ import {
   createPiggyBank,
   deleteAccount,
   deletePiggyBank,
+  updateAccountBalance,
 } from '@/services/financeService';
 
 interface Props {
@@ -35,6 +49,37 @@ export function AccountsSection({ accounts, piggyBanks, transactions }: Props) {
   const [piggyName, setPiggyName] = useState('');
   const [piggyBalance, setPiggyBalance] = useState('0,00');
   const [piggyYield, setPiggyYield] = useState('100% CDI');
+
+  const [editingBalanceAccountId, setEditingBalanceAccountId] = useState<string | null>(null);
+  const [editingBalanceValue, setEditingBalanceValue] = useState('');
+  const [isSavingBalance, setIsSavingBalance] = useState(false);
+
+  function handleStartEditBalance(acc: Account, currentBalanceCents: number) {
+    setError(null);
+    setEditingBalanceAccountId(acc.id);
+    setEditingBalanceValue((currentBalanceCents / 100).toFixed(2).replace('.', ','));
+  }
+
+  async function handleSaveBalance(e: FormEvent, acc: Account) {
+    e.preventDefault();
+    setError(null);
+    try {
+      const targetBalanceCents = parseCurrencyToCents(editingBalanceValue || '0');
+      const nextInitialBalanceCents = computeAdjustedInitialBalanceCents(
+        acc,
+        transactions,
+        targetBalanceCents
+      );
+      setIsSavingBalance(true);
+      await updateAccountBalance(acc.id, nextInitialBalanceCents);
+      setEditingBalanceAccountId(null);
+      setEditingBalanceValue('');
+    } catch {
+      setError('Valor de saldo inválido. Ex: 1500,00');
+    } finally {
+      setIsSavingBalance(false);
+    }
+  }
 
   async function handleAddAccount(e: FormEvent) {
     e.preventDefault();
@@ -197,10 +242,23 @@ export function AccountsSection({ accounts, piggyBanks, transactions }: Props) {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2 sm:gap-3">
                     <span className="text-xl font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400">
                       {formatBRL(balanceCents)}
                     </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        editingBalanceAccountId === acc.id
+                          ? setEditingBalanceAccountId(null)
+                          : handleStartEditBalance(acc, balanceCents)
+                      }
+                      aria-label={`Atualizar saldo de ${acc.name}`}
+                      className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300"
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                      Saldo
+                    </button>
                     <button
                       type="button"
                       onClick={() =>
@@ -220,6 +278,48 @@ export function AccountsSection({ accounts, piggyBanks, transactions }: Props) {
                     </button>
                   </div>
                 </div>
+
+                {/* Form Atualizar Saldo da Conta */}
+                {editingBalanceAccountId === acc.id && (
+                  <form
+                    onSubmit={(e) => handleSaveBalance(e, acc)}
+                    className="mt-4 flex flex-wrap items-end gap-3 rounded-xl border border-emerald-200 bg-emerald-50/60 p-3.5 dark:border-emerald-500/25 dark:bg-emerald-500/10"
+                  >
+                    <div className="min-w-48 flex-1">
+                      <label
+                        htmlFor={`edit-balance-${acc.id}`}
+                        className="mb-1 block text-xs font-semibold text-emerald-900 dark:text-emerald-200"
+                      >
+                        Novo saldo atual de {acc.name} (R$)
+                      </label>
+                      <input
+                        id={`edit-balance-${acc.id}`}
+                        type="text"
+                        inputMode="decimal"
+                        value={editingBalanceValue}
+                        onChange={(e) => setEditingBalanceValue(e.target.value)}
+                        placeholder="Ex: 1500,00"
+                        className="min-h-11 w-full rounded-xl border border-emerald-300 bg-white px-3.5 text-sm tabular-nums text-slate-900 outline-none focus:border-emerald-500 dark:border-emerald-700 dark:bg-slate-950 dark:text-slate-100"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={isSavingBalance}
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-60"
+                    >
+                      <Check className="h-4 w-4" />
+                      {isSavingBalance ? 'Salvando...' : 'Salvar saldo'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditingBalanceAccountId(null)}
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+                    >
+                      <X className="h-4 w-4" />
+                      Cancelar
+                    </button>
+                  </form>
+                )}
 
                 {/* Form Nova Caixinha */}
                 {piggyAccountId === acc.id && (

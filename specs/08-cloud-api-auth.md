@@ -61,7 +61,7 @@ Todas as tabelas financeiras espelham [`01-domain-model.md`](./01-domain-model.m
 | Método | Rota | Descrição |
 | :--- | :--- | :--- |
 | `GET` | `/api/overview` | Snapshot completo do usuário (contas, caixinhas, cartões, faturas, lançamentos, dívidas, fixas, metas, categorias, regras, lotes OFX) |
-| `POST` / `PATCH` / `DELETE` | `/api/accounts` · `/api/accounts/:id/dashboard` · `/api/accounts/:id` | CRUD de contas e flag `showInDashboard` |
+| `POST` / `PATCH` / `DELETE` | `/api/accounts` · `/api/accounts/:id` · `/api/accounts/:id/dashboard` | CRUD de contas, atualização de saldo e flag `showInDashboard` |
 | `POST` / `PATCH` / `DELETE` | `/api/piggy-banks` · `/api/piggy-banks/:id/dashboard` · `/api/piggy-banks/:id` | CRUD de caixinhas e flag `showInDashboard` |
 | `POST` / `DELETE` | `/api/credit-cards` · `/api/credit-cards/:id` | CRUD de cartões de crédito |
 | `POST` | `/api/invoices/:id/pay` | Marca fatura como paga |

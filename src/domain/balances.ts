@@ -45,6 +45,20 @@ export function calculateAccountBalanceCents(
 }
 
 /**
+ * Calcula o novo `initialBalanceCents` necessário para que o saldo atual da conta
+ * passe a ser exatamente `targetBalanceCents`, preservando todas as transações existentes.
+ */
+export function computeAdjustedInitialBalanceCents(
+  account: Pick<Account, 'id' | 'initialBalanceCents'>,
+  transactions: Transaction[],
+  targetBalanceCents: number
+): number {
+  assertCents(targetBalanceCents, 'targetBalanceCents');
+  const currentBalanceCents = calculateAccountBalanceCents(account, transactions);
+  return account.initialBalanceCents + (targetBalanceCents - currentBalanceCents);
+}
+
+/**
  * Resolve o mês de referência (YYYY-MM), data de fechamento e data de vencimento da fatura
  * para uma compra feita no cartão em `purchaseDate` ("YYYY-MM-DD").
  */

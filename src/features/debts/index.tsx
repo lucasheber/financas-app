@@ -1,5 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { CheckCircle2, CreditCard, Plus, Scale, Trash2 } from 'lucide-react';
+import { Select } from '@/components/ui/Select';
 import { formatBRL, parseCurrencyToCents } from '@/domain/money';
 import type { DebtType } from '@/domain/types';
 import { useFinanceOverview } from '@/hooks/useFinanceData';
@@ -191,17 +192,16 @@ export function DebtsPage() {
             onChange={(e) => setCreditor(e.target.value)}
             className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm dark:border-slate-700 dark:bg-slate-950"
           />
-          <select
+          <Select
             value={type}
             onChange={(e) => setType(e.target.value as DebtType)}
-            className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
           >
             {DEBT_TYPES.map((opt) => (
               <option key={opt.value} value={opt.value}>
                 {opt.label}
               </option>
             ))}
-          </select>
+          </Select>
           <input
             type="text"
             inputMode="decimal"
@@ -263,15 +263,16 @@ export function DebtsPage() {
             <Scale className="h-4 w-4 text-rose-500" />
             Dívidas Ativas ({sortedActiveDebts.length})
           </h2>
-          <select
+          <Select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortBy)}
-            className="min-h-9 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold dark:border-slate-800 dark:bg-slate-900"
+            wrapperClassName="w-full sm:w-64"
+            className="bg-white text-xs font-semibold dark:border-slate-800 dark:bg-slate-900"
           >
             <option value="interest">Ordenar: Maior Juros (Avalanche)</option>
             <option value="balance">Ordenar: Menor Saldo (Bola de Neve)</option>
             <option value="dueDay">Ordenar: Dia de Vencimento</option>
-          </select>
+          </Select>
         </div>
 
         {sortedActiveDebts.length === 0 ? (

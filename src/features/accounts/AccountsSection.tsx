@@ -10,6 +10,7 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
+import { Select } from '@/components/ui/Select';
 import {
   calculateAccountBalanceCents,
   computeAdjustedInitialBalanceCents,
@@ -148,17 +149,16 @@ export function AccountsSection({ accounts, piggyBanks, transactions }: Props) {
             onChange={(e) => setInstitution(e.target.value)}
             className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-900 outline-none focus:border-violet-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
           />
-          <select
+          <Select
             value={type}
             onChange={(e) => setType(e.target.value as AccountType)}
-            className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-900 outline-none focus:border-violet-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
           >
             {ACCOUNT_TYPES.map((opt) => (
               <option key={opt.value} value={opt.value}>
                 {opt.label}
               </option>
             ))}
-          </select>
+          </Select>
           <input
             type="text"
             inputMode="decimal"

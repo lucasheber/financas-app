@@ -9,6 +9,7 @@ import {
   RotateCcw,
   Sparkles,
 } from 'lucide-react';
+import { Select } from '@/components/ui/Select';
 import { formatBRL } from '@/domain/money';
 import {
   decodeOfxBuffer,
@@ -190,8 +191,8 @@ export function OfxImportPage() {
               )}
             </div>
 
-            <div className="flex flex-wrap gap-2">
-              <select
+            <div className="grid w-full gap-2 sm:flex sm:w-auto">
+              <Select
                 value={targetType}
                 onChange={(e) => {
                   const nextType = e.target.value as 'account' | 'credit_card';
@@ -200,16 +201,18 @@ export function OfxImportPage() {
                     nextType === 'credit_card' ? creditCards[0]?.id ?? '' : accounts[0]?.id ?? ''
                   );
                 }}
-                className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold dark:border-slate-700 dark:bg-slate-950"
+                wrapperClassName="sm:w-44"
+                className="text-xs font-semibold"
               >
                 <option value="account">Conta Bancária</option>
                 <option value="credit_card">Cartão de Crédito</option>
-              </select>
+              </Select>
 
-              <select
+              <Select
                 value={targetId}
                 onChange={(e) => setTargetId(e.target.value)}
-                className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold dark:border-slate-700 dark:bg-slate-950"
+                wrapperClassName="sm:w-52"
+                className="text-xs font-semibold"
               >
                 <option value="">Selecionar destino...</option>
                 {targetType === 'account'
@@ -223,7 +226,7 @@ export function OfxImportPage() {
                         {c.name}
                       </option>
                     ))}
-              </select>
+              </Select>
             </div>
           </div>
 

@@ -35,7 +35,8 @@ jobs:
         run: npm ci
 
       - name: Install API dependencies
-        run: npm --prefix api ci
+        working-directory: api
+        run: npm ci
 
       - name: Typecheck frontend
         run: npm run typecheck
@@ -47,10 +48,12 @@ jobs:
         run: npm run build
 
       - name: Typecheck API
-        run: npm --prefix api run typecheck
+        working-directory: api
+        run: npm run typecheck
 
       - name: Run API tests
-        run: npm --prefix api run test:run
+        working-directory: api
+        run: npm run test:run
 
       - name: Upload dist artifact
         if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
@@ -83,7 +86,8 @@ jobs:
           path: dist
 
       - name: Install API dependencies
-        run: npm --prefix api ci
+        working-directory: api
+        run: npm ci
 
       - name: Deploy API Worker (financas-api)
         uses: cloudflare/wrangler-action@v3

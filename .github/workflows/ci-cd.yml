@@ -15,8 +15,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  ci:
-    name: Quality Gate (Frontend + API)
+  ci-web:
+    name: CI Frontend (Web & Domain)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -27,33 +27,19 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            api/package-lock.json
+          cache-dependency-path: package-lock.json
 
       - name: Install frontend dependencies
-        run: npm ci
-
-      - name: Install API dependencies
-        working-directory: api
         run: npm ci
 
       - name: Typecheck frontend
         run: npm run typecheck
 
-      - name: Run test suite (domain, UI & API security)
+      - name: Run frontend & domain tests
         run: npm run test:run
 
       - name: Build frontend
         run: npm run build
-
-      - name: Typecheck API
-        working-directory: api
-        run: npm run typecheck
-
-      - name: Run API tests
-        working-directory: api
-        run: npm run test:run
 
       - name: Upload dist artifact
         if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
@@ -63,9 +49,35 @@ jobs:
           path: dist
           retention-days: 1
 
+  ci-api:
+    name: CI API (Hono & Security)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+
+      - name: Install API dependencies
+        working-directory: api
+        run: npm install --no-audit --no-fund
+
+      - name: Typecheck API
+        working-directory: api
+        run: npm run typecheck
+
+      - name: Run API tests
+        working-directory: api
+        run: npm run test:run
+
   deploy:
     name: Deploy Cloudflare Workers (API + Web)
-    needs: ci
+    needs: [ci-web, ci-api]
     if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
@@ -87,7 +99,7 @@ jobs:
 
       - name: Install API dependencies
         working-directory: api
-        run: npm ci
+        run: npm install --no-audit --no-fund
 
       - name: Deploy API Worker (financas-api)
         uses: cloudflare/wrangler-action@v3

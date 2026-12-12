@@ -1,5 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { CheckCircle2, CreditCard, Plus, Scale, Trash2 } from 'lucide-react';
+import { MoneyInput } from '@/components/ui/MoneyInput';
 import { formatBRL, parseCurrencyToCents } from '@/domain/money';
 import type { DebtType } from '@/domain/types';
 import { useFinanceOverview } from '@/hooks/useFinanceData';
@@ -202,21 +203,15 @@ export function DebtsPage() {
               </option>
             ))}
           </select>
-          <input
-            type="text"
-            inputMode="decimal"
-            placeholder="Saldo devedor (ex: 4500,00)"
+          <MoneyInput
             value={remaining}
-            onChange={(e) => setRemaining(e.target.value)}
-            className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm tabular-nums dark:border-slate-700 dark:bg-slate-950"
+            onChange={setRemaining}
+            placeholder="Saldo devedor (ex: 4500,00)"
           />
-          <input
-            type="text"
-            inputMode="decimal"
-            placeholder="Parcela mensal (ex: 450,00)"
+          <MoneyInput
             value={monthlyInstallment}
-            onChange={(e) => setMonthlyInstallment(e.target.value)}
-            className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm tabular-nums dark:border-slate-700 dark:bg-slate-950"
+            onChange={setMonthlyInstallment}
+            placeholder="Parcela mensal (ex: 450,00)"
           />
           <input
             type="text"

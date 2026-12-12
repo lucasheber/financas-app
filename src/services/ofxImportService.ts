@@ -7,6 +7,7 @@ export async function commitOfxImport(params: {
   fileName: string;
   targetType: 'account' | 'credit_card';
   targetId: string;
+  invoiceReferenceMonth?: string;
   items: ReconciledOfxItem[];
 }): Promise<ImportBatch> {
   const batch = await apiFetch<ImportBatch>('/api/ofx/import', {

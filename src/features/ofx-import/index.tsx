@@ -15,6 +15,7 @@ import { formatIsoDateBR } from '@/domain/dates';
 import { formatBRL } from '@/domain/money';
 import {
   decodeOfxBuffer,
+  detectInvoiceReferenceMonthFromOfx,
   parseOfxText,
   reconcileOfxTransactions,
   type ParsedOfxDocument,
@@ -42,6 +43,7 @@ export function OfxImportPage() {
   const [parsedDoc, setParsedDoc] = useState<ParsedOfxDocument | null>(null);
   const [targetType, setTargetType] = useState<'account' | 'credit_card'>('account');
   const [targetId, setTargetId] = useState<string>('');
+  const [invoiceReferenceMonth, setInvoiceReferenceMonth] = useState<string>('');
   const [overrides, setOverrides] = useState<
     Record<string, { selected?: boolean; isRecurring?: boolean }>
   >({});
@@ -83,6 +85,11 @@ export function OfxImportPage() {
       setFileName(file.name);
       setParsedDoc(doc);
       setTargetType(doc.targetType);
+      setInvoiceReferenceMonth(
+        doc.targetType === 'credit_card'
+          ? detectInvoiceReferenceMonthFromOfx(file.name, text) ?? ''
+          : ''
+      );
 
       if (doc.targetType === 'credit_card') {
         setTargetId(creditCards[0]?.id ?? '');
@@ -106,6 +113,10 @@ export function OfxImportPage() {
         fileName,
         targetType,
         targetId,
+        invoiceReferenceMonth:
+          targetType === 'credit_card' && invoiceReferenceMonth
+            ? invoiceReferenceMonth
+            : undefined,
         items: reconciledItems,
       });
       setSuccessMsg(
@@ -233,6 +244,18 @@ export function OfxImportPage() {
                       ))}
                 </Select>
               </FormField>
+
+              {targetType === 'credit_card' && (
+                <FormField id="ofx-invoice-month" label="Fatura de referência" className="sm:w-44">
+                  <input
+                    id="ofx-invoice-month"
+                    type="month"
+                    value={invoiceReferenceMonth}
+                    onChange={(e) => setInvoiceReferenceMonth(e.target.value)}
+                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-900 outline-none focus:border-violet-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                  />
+                </FormField>
+              )}
             </div>
           </div>
 

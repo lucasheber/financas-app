@@ -4,7 +4,10 @@ import { z } from 'zod';
 import { generateId } from '../auth/crypto';
 import { creditCards, importBatches, invoices, transactions } from '../db/schema';
 import type { AppBindings } from '../types';
-import { getOrCreateInvoiceForDate } from '../utils/invoice';
+import {
+  getOrCreateInvoiceForDate,
+  getOrCreateInvoiceForReferenceMonth,
+} from '../utils/invoice';
 import { resolveInvoicePeriod } from '../utils/money';
 
 export const ofxRoutes = new Hono<AppBindings>();
@@ -37,6 +40,10 @@ const commitOfxSchema = z.object({
   fileName: z.string().min(1).max(200),
   targetType: z.enum(['account', 'credit_card']),
   targetId: z.string().min(1),
+  invoiceReferenceMonth: z
+    .string()
+    .regex(/^\d{4}-\d{2}$/)
+    .optional(),
   items: z.array(ofxItemSchema),
 });
 
@@ -46,7 +53,7 @@ ofxRoutes.post('/import', async (c) => {
 
   const db = c.get('db');
   const userId = c.get('user').id;
-  const { fileName, targetType, targetId, items } = parsed.data;
+  const { fileName, targetType, targetId, invoiceReferenceMonth, items } = parsed.data;
   const now = new Date().toISOString();
   const batchId = generateId();
 
@@ -71,18 +78,24 @@ ofxRoutes.post('/import', async (c) => {
   const invoiceDeltaById = new Map<string, number>();
 
   if (card) {
-    const sampleDateByMonth = new Map<string, string>();
-    for (const item of selectedItems) {
-      if (item.suggestedType !== 'expense') continue;
-      const { referenceMonth } = resolveInvoicePeriod(item.date, card.closingDay, card.dueDay);
-      if (!sampleDateByMonth.has(referenceMonth)) {
-        sampleDateByMonth.set(referenceMonth, item.date);
+    if (invoiceReferenceMonth) {
+      // Quando o usuário confirma/detecta a fatura do arquivo OFX, 100% das despesas vão para ela
+      const inv = await getOrCreateInvoiceForReferenceMonth(db, userId, card, invoiceReferenceMonth);
+      invoiceByMonth.set(invoiceReferenceMonth, inv);
+    } else {
+      const sampleDateByMonth = new Map<string, string>();
+      for (const item of selectedItems) {
+        if (item.suggestedType !== 'expense') continue;
+        const { referenceMonth } = resolveInvoicePeriod(item.date, card.closingDay, card.dueDay);
+        if (!sampleDateByMonth.has(referenceMonth)) {
+          sampleDateByMonth.set(referenceMonth, item.date);
+        }
       }
-    }
 
-    for (const [referenceMonth, sampleDate] of sampleDateByMonth.entries()) {
-      const inv = await getOrCreateInvoiceForDate(db, userId, card, sampleDate);
-      invoiceByMonth.set(referenceMonth, inv);
+      for (const [referenceMonth, sampleDate] of sampleDateByMonth.entries()) {
+        const inv = await getOrCreateInvoiceForDate(db, userId, card, sampleDate);
+        invoiceByMonth.set(referenceMonth, inv);
+      }
     }
   }
 
@@ -91,8 +104,9 @@ ofxRoutes.post('/import', async (c) => {
     let invoiceId: string | null = null;
 
     if (card && item.suggestedType === 'expense') {
-      const { referenceMonth } = resolveInvoicePeriod(item.date, card.closingDay, card.dueDay);
-      const inv = invoiceByMonth.get(referenceMonth);
+      const targetMonth =
+        invoiceReferenceMonth ?? resolveInvoicePeriod(item.date, card.closingDay, card.dueDay).referenceMonth;
+      const inv = invoiceByMonth.get(targetMonth);
       if (inv) {
         invoiceId = inv.id;
         invoiceDeltaById.set(inv.id, (invoiceDeltaById.get(inv.id) ?? 0) + item.amountCents);

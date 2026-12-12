@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   decodeOfxBuffer,
+  detectInvoiceReferenceMonthFromOfx,
   parseOfxText,
   reconcileOfxTransactions,
 } from './parser';
@@ -150,6 +151,14 @@ describe('OFX Parser & Reconciliation (spec 02)', () => {
       suggestedType: 'invoice_payment',
       description: 'Pagamento recebido',
     });
+  });
+
+  it('detects invoice referenceMonth from Nubank OFX filename or DTEND fallback', () => {
+    expect(detectInvoiceReferenceMonthFromOfx('Nubank_2027-01-10.ofx')).toBe('2027-01');
+    expect(detectInvoiceReferenceMonthFromOfx('Nubank_2026-12-10.ofx')).toBe('2026-12');
+    expect(
+      detectInvoiceReferenceMonthFromOfx('fatura.ofx', '<OFX><DTEND>20270103120000</DTEND></OFX>')
+    ).toBe('2027-01');
   });
 
   it('guarantees idempotent reimport via FITID and applies recurring rules', () => {

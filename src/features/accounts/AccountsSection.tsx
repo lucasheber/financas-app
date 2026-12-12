@@ -327,7 +327,7 @@ export function AccountsSection({ accounts, piggyBanks, transactions }: Props) {
                   >
                     <input
                       type="text"
-                      placeholder="Nome (ex: Caixinha Pedaleira)"
+                      placeholder="Nome (ex: Fazer viagem, Trocar de celular)"
                       value={piggyName}
                       onChange={(e) => setPiggyName(e.target.value)}
                       className="min-h-10 rounded-lg border border-slate-200 bg-white px-3 text-xs dark:border-slate-700 dark:bg-slate-950"

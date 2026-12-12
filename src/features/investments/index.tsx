@@ -14,8 +14,9 @@ import {
   Trash2,
   TrendingUp,
 } from 'lucide-react';
+import { MoneyInput } from '@/components/ui/MoneyInput';
 import { projectGoal } from '@/domain/goals';
-import { formatBRL, parseCurrencyToCents } from '@/domain/money';
+import { formatBRL, formatCentsToInput, parseCurrencyToCents } from '@/domain/money';
 import type { GoalCategory } from '@/domain/types';
 import { useFinanceOverview } from '@/hooks/useFinanceData';
 import { contributeToGoal, createGoal, deleteGoal } from '@/services/goalService';
@@ -64,7 +65,7 @@ export function InvestmentsPage() {
   const [color, setColor] = useState('#8b5cf6');
   const [category, setCategory] = useState<GoalCategory>('purchase');
   const [targetAmount, setTargetAmount] = useState('');
-  const [currentAmount, setCurrentAmount] = useState('0,00');
+  const [currentAmount, setCurrentAmount] = useState('');
   const [monthlyContribution, setMonthlyContribution] = useState('');
   const [annualYield, setAnnualYield] = useState('');
   const [piggyBankId, setPiggyBankId] = useState('');
@@ -77,7 +78,7 @@ export function InvestmentsPage() {
     setPiggyBankId(nextId);
     const pb = piggyBanks.find((p) => p.id === nextId);
     if (pb) {
-      setCurrentAmount((pb.balanceCents / 100).toFixed(2).replace('.', ','));
+      setCurrentAmount(formatCentsToInput(pb.balanceCents));
     }
   }
 
@@ -182,31 +183,22 @@ export function InvestmentsPage() {
             })}
           </select>
 
-          <input
-            type="text"
-            inputMode="decimal"
-            placeholder="Valor da meta (ex: 2000,00)"
+          <MoneyInput
             value={targetAmount}
-            onChange={(e) => setTargetAmount(e.target.value)}
-            className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm tabular-nums dark:border-slate-700 dark:bg-slate-950"
+            onChange={setTargetAmount}
+            placeholder="Valor da meta (ex: 2000,00)"
           />
 
-          <input
-            type="text"
-            inputMode="decimal"
-            placeholder="Já tenho (ex: 500,00)"
+          <MoneyInput
             value={currentAmount}
-            onChange={(e) => setCurrentAmount(e.target.value)}
-            className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm tabular-nums dark:border-slate-700 dark:bg-slate-950"
+            onChange={setCurrentAmount}
+            placeholder="Já tenho (ex: 500,00)"
           />
 
-          <input
-            type="text"
-            inputMode="decimal"
-            placeholder="Aporte mensal (ex: 150,00)"
+          <MoneyInput
             value={monthlyContribution}
-            onChange={(e) => setMonthlyContribution(e.target.value)}
-            className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm tabular-nums dark:border-slate-700 dark:bg-slate-950"
+            onChange={setMonthlyContribution}
+            placeholder="Aporte mensal (ex: 150,00)"
           />
         </div>
 

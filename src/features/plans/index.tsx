@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { AlertTriangle, Flame, Snowflake, TrendingUp } from 'lucide-react';
+import { MoneyInput } from '@/components/ui/MoneyInput';
 import { formatBRL, parseCurrencyToCents } from '@/domain/money';
 import { comparePayoffStrategies, projectCashflow } from '@/domain/plans';
 import { useFinanceOverview } from '@/hooks/useFinanceData';
@@ -113,12 +114,11 @@ export function PlansPage() {
                 Além das parcelas mínimas, quanto você consegue colocar a mais por mês?
               </p>
             </div>
-            <input
-              type="text"
-              inputMode="decimal"
+            <MoneyInput
               value={extraPayment}
-              onChange={(e) => setExtraPayment(e.target.value)}
-              className="min-h-11 w-36 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm font-bold tabular-nums dark:border-slate-700 dark:bg-slate-950"
+              onChange={setExtraPayment}
+              className="w-40"
+              inputClassName="font-bold"
             />
           </div>
 
@@ -203,12 +203,11 @@ export function PlansPage() {
               <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                 Receita mensal estimada:
               </label>
-              <input
-                type="text"
-                inputMode="decimal"
+              <MoneyInput
                 value={monthlyIncome}
-                onChange={(e) => setMonthlyIncome(e.target.value)}
-                className="min-h-10 w-32 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-bold tabular-nums dark:border-slate-700 dark:bg-slate-950"
+                onChange={setMonthlyIncome}
+                className="w-40"
+                inputClassName="min-h-10 font-bold"
               />
             </div>
 

@@ -4,9 +4,15 @@ import { z } from 'zod';
 import { generateId } from '../auth/crypto';
 import { creditCards, importBatches, invoices, transactions } from '../db/schema';
 import type { AppBindings } from '../types';
-import { getOrCreateInvoiceForDate } from '../utils/invoice';
+import {
+  getOrCreateInvoiceForDate,
+  getOrCreateInvoiceForReferenceMonth,
+} from '../utils/invoice';
+import { resolveInvoicePeriod } from '../utils/money';
 
 export const ofxRoutes = new Hono<AppBindings>();
+
+const BULK_INSERT_CHUNK_SIZE = 100;
 
 const ofxItemSchema = z.object({
   selected: z.boolean(),
@@ -34,6 +40,10 @@ const commitOfxSchema = z.object({
   fileName: z.string().min(1).max(200),
   targetType: z.enum(['account', 'credit_card']),
   targetId: z.string().min(1),
+  invoiceReferenceMonth: z
+    .string()
+    .regex(/^\d{4}-\d{2}$/)
+    .optional(),
   items: z.array(ofxItemSchema),
 });
 
@@ -43,7 +53,7 @@ ofxRoutes.post('/import', async (c) => {
 
   const db = c.get('db');
   const userId = c.get('user').id;
-  const { fileName, targetType, targetId, items } = parsed.data;
+  const { fileName, targetType, targetId, invoiceReferenceMonth, items } = parsed.data;
   const now = new Date().toISOString();
   const batchId = generateId();
 
@@ -63,34 +73,47 @@ ofxRoutes.post('/import', async (c) => {
     card = found[0];
   }
 
-  const batch = {
-    id: batchId,
-    userId,
-    fileName,
-    targetType,
-    targetId,
-    importedAt: now,
-    totalParsed: items.length,
-    importedCount: selectedItems.length,
-    duplicateCount,
-    errorCount: 0,
-  };
+  // 1. Resolver faturas únicas em memória (evita N queries no loop e respeita limite de 50 subrequests do Workers)
+  const invoiceByMonth = new Map<string, typeof invoices.$inferSelect>();
+  const invoiceDeltaById = new Map<string, number>();
 
-  await db.insert(importBatches).values(batch);
+  if (card) {
+    if (invoiceReferenceMonth) {
+      // Quando o usuário confirma/detecta a fatura do arquivo OFX, 100% das despesas vão para ela
+      const inv = await getOrCreateInvoiceForReferenceMonth(db, userId, card, invoiceReferenceMonth);
+      invoiceByMonth.set(invoiceReferenceMonth, inv);
+    } else {
+      const sampleDateByMonth = new Map<string, string>();
+      for (const item of selectedItems) {
+        if (item.suggestedType !== 'expense') continue;
+        const { referenceMonth } = resolveInvoicePeriod(item.date, card.closingDay, card.dueDay);
+        if (!sampleDateByMonth.has(referenceMonth)) {
+          sampleDateByMonth.set(referenceMonth, item.date);
+        }
+      }
 
-  for (const item of selectedItems) {
+      for (const [referenceMonth, sampleDate] of sampleDateByMonth.entries()) {
+        const inv = await getOrCreateInvoiceForDate(db, userId, card, sampleDate);
+        invoiceByMonth.set(referenceMonth, inv);
+      }
+    }
+  }
+
+  // 2. Montar todos os lançamentos em memória e acumular totais por fatura
+  const txRows: Array<typeof transactions.$inferInsert> = selectedItems.map((item) => {
     let invoiceId: string | null = null;
 
     if (card && item.suggestedType === 'expense') {
-      const inv = await getOrCreateInvoiceForDate(db, userId, card, item.date);
-      invoiceId = inv.id;
-      await db
-        .update(invoices)
-        .set({ totalCents: inv.totalCents + item.amountCents })
-        .where(and(eq(invoices.id, inv.id), eq(invoices.userId, userId)));
+      const targetMonth =
+        invoiceReferenceMonth ?? resolveInvoicePeriod(item.date, card.closingDay, card.dueDay).referenceMonth;
+      const inv = invoiceByMonth.get(targetMonth);
+      if (inv) {
+        invoiceId = inv.id;
+        invoiceDeltaById.set(inv.id, (invoiceDeltaById.get(inv.id) ?? 0) + item.amountCents);
+      }
     }
 
-    await db.insert(transactions).values({
+    return {
       id: generateId(),
       userId,
       accountId: targetType === 'account' ? targetId : null,
@@ -115,7 +138,38 @@ ofxRoutes.post('/import', async (c) => {
       notes: null,
       createdAt: now,
       updatedAt: now,
-    });
+    };
+  });
+
+  // 3. Persistir lote + bulk insert de transações + 1 update por fatura afetada
+  const batch = {
+    id: batchId,
+    userId,
+    fileName,
+    targetType,
+    targetId,
+    importedAt: now,
+    totalParsed: items.length,
+    importedCount: selectedItems.length,
+    duplicateCount,
+    errorCount: 0,
+  };
+
+  await db.insert(importBatches).values(batch);
+
+  for (let i = 0; i < txRows.length; i += BULK_INSERT_CHUNK_SIZE) {
+    const chunk = txRows.slice(i, i + BULK_INSERT_CHUNK_SIZE);
+    await db.insert(transactions).values(chunk);
+  }
+
+  for (const inv of invoiceByMonth.values()) {
+    const addedCents = invoiceDeltaById.get(inv.id) ?? 0;
+    if (addedCents > 0) {
+      await db
+        .update(invoices)
+        .set({ totalCents: inv.totalCents + addedCents })
+        .where(and(eq(invoices.id, inv.id), eq(invoices.userId, userId)));
+    }
   }
 
   return c.json(batch, 201);
@@ -131,19 +185,28 @@ ofxRoutes.delete('/batches/:id', async (c) => {
     .from(transactions)
     .where(and(eq(transactions.importBatchId, batchId), eq(transactions.userId, userId)));
 
+  // Agrupa abatimentos por fatura em memória (1 query por fatura única em vez de N queries)
+  const subtractByInvoiceId = new Map<string, number>();
   for (const tx of txs) {
     if (tx.invoiceId) {
-      const invs = await db
-        .select()
-        .from(invoices)
-        .where(and(eq(invoices.id, tx.invoiceId), eq(invoices.userId, userId)))
-        .limit(1);
-      if (invs.length > 0) {
-        await db
-          .update(invoices)
-          .set({ totalCents: Math.max(0, invs[0].totalCents - tx.amountCents) })
-          .where(and(eq(invoices.id, invs[0].id), eq(invoices.userId, userId)));
-      }
+      subtractByInvoiceId.set(
+        tx.invoiceId,
+        (subtractByInvoiceId.get(tx.invoiceId) ?? 0) + tx.amountCents
+      );
+    }
+  }
+
+  for (const [invoiceId, subtractCents] of subtractByInvoiceId.entries()) {
+    const invs = await db
+      .select()
+      .from(invoices)
+      .where(and(eq(invoices.id, invoiceId), eq(invoices.userId, userId)))
+      .limit(1);
+    if (invs.length > 0) {
+      await db
+        .update(invoices)
+        .set({ totalCents: Math.max(0, invs[0].totalCents - subtractCents) })
+        .where(and(eq(invoices.id, invs[0].id), eq(invoices.userId, userId)));
     }
   }
 

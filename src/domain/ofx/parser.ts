@@ -92,9 +92,17 @@ function detectInstallments(description: string): {
   return {};
 }
 
-function inferTransactionType(signedAmountCents: number, description: string, rawType: string): TransactionType {
+function inferTransactionType(
+  signedAmountCents: number,
+  description: string,
+  rawType: string,
+  isCreditCard: boolean
+): TransactionType {
   const upper = description.toUpperCase();
-  if (/PAGAMENTO\s*(DE\s*)?FATURA|PAGTO\s*CARTAO|PGTO\s*CARTAO/.test(upper)) {
+  if (
+    /PAGAMENTO\s*(DE\s*)?FATURA|PAGTO\s*CARTAO|PGTO\s*CARTAO/.test(upper) ||
+    (isCreditCard && /PAGAMENTO\s+RECEBIDO/.test(upper))
+  ) {
     return 'invoice_payment';
   }
   if (rawType.toUpperCase() === 'XFER' || /TRANSF(ERENCIA)?\s*(ENTRE|PROPRIA)/.test(upper)) {
@@ -175,7 +183,12 @@ export function parseOfxText(ofxText: string): ParsedOfxDocument {
     }
 
     const { installmentNumber, totalInstallments } = detectInstallments(description);
-    const suggestedType = inferTransactionType(signedAmountCents, description, rawType);
+    const suggestedType = inferTransactionType(
+      signedAmountCents,
+      description,
+      rawType,
+      isCreditCard
+    );
 
     transactions.push({
       fitId,
@@ -197,6 +210,30 @@ export function parseOfxText(ofxText: string): ParsedOfxDocument {
     reportedBalanceCents,
     transactions,
   };
+}
+
+/**
+ * Detecta automaticamente o mês de referência da fatura (YYYY-MM) a partir do nome do arquivo
+ * (ex: "Nubank_2027-01-10.ofx" -> "2027-01") ou das tags <DTEND>/<DTASOF> do OFX.
+ */
+export function detectInvoiceReferenceMonthFromOfx(
+  fileName: string,
+  ofxText?: string
+): string | undefined {
+  const fileMatch = /(\d{4})-(\d{2})(?:-\d{2})?/.exec(fileName);
+  if (fileMatch) {
+    return `${fileMatch[1]}-${fileMatch[2]}`;
+  }
+
+  if (ofxText) {
+    const dtEnd = extractTag(ofxText, 'DTEND') ?? extractTag(ofxText, 'DTASOF');
+    if (dtEnd) {
+      const iso = parseOfxDate(dtEnd);
+      if (iso) return iso.slice(0, 7);
+    }
+  }
+
+  return undefined;
 }
 
 const DEFAULT_RECURRING_PATTERNS = [

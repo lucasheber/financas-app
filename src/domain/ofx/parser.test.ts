@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   decodeOfxBuffer,
+  detectInvoiceReferenceMonthFromOfx,
   parseOfxText,
   reconcileOfxTransactions,
 } from './parser';
@@ -121,6 +122,43 @@ describe('OFX Parser & Reconciliation (spec 02)', () => {
       installmentNumber: 2,
       totalInstallments: 10,
     });
+  });
+
+  it('classifies "Pagamento recebido" on credit card statements as invoice_payment (not income)', () => {
+    const nubankCardOfx = `
+      <OFX>
+        <CREDITCARDMSGSRSV1>
+          <CCSTMTTRNRS>
+            <CCSTMTRS>
+              <BANKTRANLIST>
+                <STMTTRN>
+                  <TRNTYPE>CREDIT</TRNTYPE>
+                  <DTPOSTED>20261210</DTPOSTED>
+                  <TRNAMT>2476.86</TRNAMT>
+                  <FITID>PAY-001</FITID>
+                  <MEMO>Pagamento recebido</MEMO>
+                </STMTTRN>
+              </BANKTRANLIST>
+            </CCSTMTRS>
+          </CCSTMTTRNRS>
+        </CREDITCARDMSGSRSV1>
+      </OFX>
+    `;
+    const doc = parseOfxText(nubankCardOfx);
+    expect(doc.targetType).toBe('credit_card');
+    expect(doc.transactions[0]).toMatchObject({
+      amountCents: 247686,
+      suggestedType: 'invoice_payment',
+      description: 'Pagamento recebido',
+    });
+  });
+
+  it('detects invoice referenceMonth from Nubank OFX filename or DTEND fallback', () => {
+    expect(detectInvoiceReferenceMonthFromOfx('Nubank_2027-01-10.ofx')).toBe('2027-01');
+    expect(detectInvoiceReferenceMonthFromOfx('Nubank_2026-12-10.ofx')).toBe('2026-12');
+    expect(
+      detectInvoiceReferenceMonthFromOfx('fatura.ofx', '<OFX><DTEND>20270103120000</DTEND></OFX>')
+    ).toBe('2027-01');
   });
 
   it('guarantees idempotent reimport via FITID and applies recurring rules', () => {

@@ -2,15 +2,15 @@ import { and, eq } from 'drizzle-orm';
 import { generateId } from '../auth/crypto';
 import type { Database } from '../db/client';
 import { invoices } from '../db/schema';
-import { resolveInvoicePeriod } from './money';
+import { buildInvoicePeriodForReferenceMonth, resolveInvoicePeriod } from './money';
 
-export async function getOrCreateInvoiceForDate(
+export async function getOrCreateInvoiceForReferenceMonth(
   db: Database,
   userId: string,
   card: { id: string; closingDay: number; dueDay: number },
-  purchaseDateIso: string
+  referenceMonth: string
 ) {
-  const period = resolveInvoicePeriod(purchaseDateIso, card.closingDay, card.dueDay);
+  const period = buildInvoicePeriodForReferenceMonth(referenceMonth, card.closingDay, card.dueDay);
 
   const existing = await db
     .select()
@@ -42,4 +42,14 @@ export async function getOrCreateInvoiceForDate(
 
   await db.insert(invoices).values(created);
   return created;
+}
+
+export async function getOrCreateInvoiceForDate(
+  db: Database,
+  userId: string,
+  card: { id: string; closingDay: number; dueDay: number },
+  purchaseDateIso: string
+) {
+  const period = resolveInvoicePeriod(purchaseDateIso, card.closingDay, card.dueDay);
+  return getOrCreateInvoiceForReferenceMonth(db, userId, card, period.referenceMonth);
 }

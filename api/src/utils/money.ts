@@ -24,22 +24,12 @@ export function addMonthsToIsoDate(isoDate: string, monthsToAdd: number): string
   return `${targetYear}-${String(targetMonth).padStart(2, '0')}-${String(clampedDay).padStart(2, '0')}`;
 }
 
-export function resolveInvoicePeriod(
-  purchaseDateIso: string,
+export function buildInvoicePeriodForReferenceMonth(
+  referenceMonth: string,
   closingDay: number,
   dueDay: number
 ): { referenceMonth: string; closingDate: string; dueDate: string } {
-  const [year, month, day] = purchaseDateIso.split('-').map(Number);
-  let refYear = year;
-  let refMonth = month;
-
-  if (day > closingDay) {
-    refMonth += 1;
-    if (refMonth > 12) {
-      refMonth = 1;
-      refYear += 1;
-    }
-  }
+  const [refYear, refMonth] = referenceMonth.split('-').map(Number);
 
   const maxCloseDay = new Date(refYear, refMonth, 0).getDate();
   const closingDate = `${refYear}-${String(refMonth).padStart(2, '0')}-${String(
@@ -48,7 +38,7 @@ export function resolveInvoicePeriod(
 
   let dueYear = refYear;
   let dueMonth = refMonth;
-  if (dueDay <= closingDay) {
+  if (dueDay < closingDay) {
     dueMonth += 1;
     if (dueMonth > 12) {
       dueMonth = 1;
@@ -66,4 +56,29 @@ export function resolveInvoicePeriod(
     closingDate,
     dueDate,
   };
+}
+
+export function resolveInvoicePeriod(
+  purchaseDateIso: string,
+  closingDay: number,
+  dueDay: number
+): { referenceMonth: string; closingDate: string; dueDate: string } {
+  const [year, month, day] = purchaseDateIso.split('-').map(Number);
+  let refYear = year;
+  let refMonth = month;
+
+  // Compras no dia do fechamento ou depois entram na fatura do mês seguinte (paridade com src/domain/balances.ts)
+  if (day >= closingDay) {
+    refMonth += 1;
+    if (refMonth > 12) {
+      refMonth = 1;
+      refYear += 1;
+    }
+  }
+
+  return buildInvoicePeriodForReferenceMonth(
+    `${refYear}-${String(refMonth).padStart(2, '0')}`,
+    closingDay,
+    dueDay
+  );
 }

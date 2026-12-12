@@ -10,6 +10,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { FormField } from '@/components/ui/FormField';
+import { Select } from '@/components/ui/Select';
 import { formatBRL } from '@/domain/money';
 import {
   decodeOfxBuffer,
@@ -191,9 +192,9 @@ export function OfxImportPage() {
               )}
             </div>
 
-            <div className="flex flex-wrap gap-3">
-              <FormField id="ofx-target-type" label="Tipo de destino">
-                <select
+            <div className="grid w-full gap-3 sm:flex sm:w-auto">
+              <FormField id="ofx-target-type" label="Tipo de destino" className="sm:w-44">
+                <Select
                   id="ofx-target-type"
                   value={targetType}
                   onChange={(e) => {
@@ -203,19 +204,19 @@ export function OfxImportPage() {
                       nextType === 'credit_card' ? creditCards[0]?.id ?? '' : accounts[0]?.id ?? ''
                     );
                   }}
-                  className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold dark:border-slate-700 dark:bg-slate-950"
+                  className="text-xs font-semibold"
                 >
                   <option value="account">Conta Bancária</option>
                   <option value="credit_card">Cartão de Crédito</option>
-                </select>
+                </Select>
               </FormField>
 
-              <FormField id="ofx-target-id" label="Conta / Cartão destino">
-                <select
+              <FormField id="ofx-target-id" label="Conta / Cartão destino" className="sm:w-52">
+                <Select
                   id="ofx-target-id"
                   value={targetId}
                   onChange={(e) => setTargetId(e.target.value)}
-                  className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold dark:border-slate-700 dark:bg-slate-950"
+                  className="text-xs font-semibold"
                 >
                   <option value="">Selecionar destino...</option>
                   {targetType === 'account'
@@ -229,7 +230,7 @@ export function OfxImportPage() {
                           {c.name}
                         </option>
                       ))}
-                </select>
+                </Select>
               </FormField>
             </div>
           </div>

@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { FormField } from '@/components/ui/FormField';
 import { MoneyInput } from '@/components/ui/MoneyInput';
+import { Select } from '@/components/ui/Select';
 import {
   calculateAccountBalanceCents,
   computeAdjustedInitialBalanceCents,
@@ -157,18 +158,17 @@ export function AccountsSection({ accounts, piggyBanks, transactions }: Props) {
             />
           </FormField>
           <FormField id="account-type" label="Tipo de conta">
-            <select
+            <Select
               id="account-type"
               value={type}
               onChange={(e) => setType(e.target.value as AccountType)}
-              className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-900 outline-none focus:border-violet-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
             >
               {ACCOUNT_TYPES.map((opt) => (
                 <option key={opt.value} value={opt.value}>
                   {opt.label}
                 </option>
               ))}
-            </select>
+            </Select>
           </FormField>
           <FormField id="account-initial-balance" label="Saldo inicial (R$)">
             <MoneyInput

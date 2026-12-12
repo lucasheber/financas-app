@@ -15,6 +15,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { MoneyInput } from '@/components/ui/MoneyInput';
+import { Select } from '@/components/ui/Select';
 import { projectGoal } from '@/domain/goals';
 import { formatBRL, formatCentsToInput, parseCurrencyToCents } from '@/domain/money';
 import type { GoalCategory } from '@/domain/types';
@@ -153,10 +154,9 @@ export function InvestmentsPage() {
             className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm dark:border-slate-700 dark:bg-slate-950"
           />
 
-          <select
+          <Select
             value={category}
             onChange={(e) => setCategory(e.target.value as GoalCategory)}
-            className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
           >
             <option value="purchase">Compra / Equipamento</option>
             <option value="emergency_fund">Reserva de Emergência</option>
@@ -164,12 +164,11 @@ export function InvestmentsPage() {
             <option value="investment">Investimento</option>
             <option value="retirement">Aposentadoria</option>
             <option value="custom">Outro</option>
-          </select>
+          </Select>
 
-          <select
+          <Select
             value={piggyBankId}
             onChange={(e) => handleSelectPiggyBank(e.target.value)}
-            className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
           >
             <option value="">Vincular Caixinha (opcional)...</option>
             {piggyBanks.map((pb) => {
@@ -181,7 +180,7 @@ export function InvestmentsPage() {
                 </option>
               );
             })}
-          </select>
+          </Select>
 
           <MoneyInput
             value={targetAmount}

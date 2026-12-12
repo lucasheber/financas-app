@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Plus, Repeat, Trash2 } from 'lucide-react';
 import { MoneyInput } from '@/components/ui/MoneyInput';
+import { Select } from '@/components/ui/Select';
 import { formatIsoDateBR } from '@/domain/dates';
 import { formatBRL, parseCurrencyToCents } from '@/domain/money';
 import type { Account, CreditCard, RecurringExpense, Transaction } from '@/domain/types';
@@ -111,14 +112,13 @@ export function TransactionsAndRecurringSection({
         </h2>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          <select
+          <Select
             value={txType}
             onChange={(e) => setTxType(e.target.value as 'expense' | 'income')}
-            className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
           >
             <option value="expense">Despesa</option>
             <option value="income">Receita</option>
-          </select>
+          </Select>
 
           <input
             type="text"
@@ -134,10 +134,9 @@ export function TransactionsAndRecurringSection({
             placeholder="Valor (ex: 150,00)"
           />
 
-          <select
+          <Select
             value={target}
             onChange={(e) => setTarget(e.target.value)}
-            className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
           >
             <option value="">Selecionar Conta/Cartão...</option>
             {accounts.map((a) => (
@@ -151,7 +150,7 @@ export function TransactionsAndRecurringSection({
                   Cartão: {c.name}
                 </option>
               ))}
-          </select>
+          </Select>
 
           <input
             type="date"

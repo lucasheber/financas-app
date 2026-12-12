@@ -15,8 +15,9 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { FormField } from '@/components/ui/FormField';
+import { MoneyInput } from '@/components/ui/MoneyInput';
 import { projectGoal } from '@/domain/goals';
-import { formatBRL, parseCurrencyToCents } from '@/domain/money';
+import { formatBRL, formatCentsToInput, parseCurrencyToCents } from '@/domain/money';
 import type { GoalCategory } from '@/domain/types';
 import { useFinanceOverview } from '@/hooks/useFinanceData';
 import { contributeToGoal, createGoal, deleteGoal } from '@/services/goalService';
@@ -61,11 +62,11 @@ export function InvestmentsPage() {
   const goals = overview.goals;
 
   const [name, setName] = useState('');
-  const [icon, setIcon] = useState<IconKey>('music');
+  const [icon, setIcon] = useState<IconKey>('plane');
   const [color, setColor] = useState('#8b5cf6');
   const [category, setCategory] = useState<GoalCategory>('purchase');
   const [targetAmount, setTargetAmount] = useState('');
-  const [currentAmount, setCurrentAmount] = useState('0,00');
+  const [currentAmount, setCurrentAmount] = useState('');
   const [monthlyContribution, setMonthlyContribution] = useState('');
   const [annualYield, setAnnualYield] = useState('');
   const [piggyBankId, setPiggyBankId] = useState('');
@@ -78,7 +79,7 @@ export function InvestmentsPage() {
     setPiggyBankId(nextId);
     const pb = piggyBanks.find((p) => p.id === nextId);
     if (pb) {
-      setCurrentAmount((pb.balanceCents / 100).toFixed(2).replace('.', ','));
+      setCurrentAmount(formatCentsToInput(pb.balanceCents));
     }
   }
 
@@ -149,7 +150,7 @@ export function InvestmentsPage() {
             <input
               id="goal-name"
               type="text"
-              placeholder="Ex: Pedaleira Guitarra"
+              placeholder="Ex: Fazer viagem, Trocar de celular"
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm dark:border-slate-700 dark:bg-slate-950"
@@ -193,38 +194,29 @@ export function InvestmentsPage() {
           </FormField>
 
           <FormField id="goal-target" label="Valor da meta (R$)">
-            <input
+            <MoneyInput
               id="goal-target"
-              type="text"
-              inputMode="decimal"
-              placeholder="Ex: 2000,00"
               value={targetAmount}
-              onChange={(e) => setTargetAmount(e.target.value)}
-              className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm tabular-nums dark:border-slate-700 dark:bg-slate-950"
+              onChange={setTargetAmount}
+              placeholder="Ex: 2000,00"
             />
           </FormField>
 
           <FormField id="goal-current" label="Valor já acumulado (R$)">
-            <input
+            <MoneyInput
               id="goal-current"
-              type="text"
-              inputMode="decimal"
-              placeholder="Ex: 500,00"
               value={currentAmount}
-              onChange={(e) => setCurrentAmount(e.target.value)}
-              className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm tabular-nums dark:border-slate-700 dark:bg-slate-950"
+              onChange={setCurrentAmount}
+              placeholder="Ex: 500,00"
             />
           </FormField>
 
           <FormField id="goal-monthly" label="Aporte mensal (R$)">
-            <input
+            <MoneyInput
               id="goal-monthly"
-              type="text"
-              inputMode="decimal"
-              placeholder="Ex: 150,00"
               value={monthlyContribution}
-              onChange={(e) => setMonthlyContribution(e.target.value)}
-              className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm tabular-nums dark:border-slate-700 dark:bg-slate-950"
+              onChange={setMonthlyContribution}
+              placeholder="Ex: 150,00"
             />
           </FormField>
         </div>
@@ -297,8 +289,8 @@ export function InvestmentsPage() {
       {/* Cards de Metas */}
       {goals.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900/40 dark:text-slate-400">
-          Nenhuma meta criada ainda. Que tal testar cadastrando uma <strong>Pedaleira</strong> de R$
-          2.000 com R$ 500 guardados e R$ 150/mês?
+          Nenhuma meta criada ainda. Que tal testar cadastrando <strong>Fazer uma viagem</strong> ou{' '}
+          <strong>Trocar de celular</strong> com meta de R$ 2.000, R$ 500 guardados e R$ 150/mês?
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">

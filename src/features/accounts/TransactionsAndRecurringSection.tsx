@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Plus, Repeat, Trash2 } from 'lucide-react';
 import { FormField } from '@/components/ui/FormField';
+import { MoneyInput } from '@/components/ui/MoneyInput';
 import { formatBRL, parseCurrencyToCents } from '@/domain/money';
 import type { Account, CreditCard, RecurringExpense, Transaction } from '@/domain/types';
 import {
@@ -134,14 +135,11 @@ export function TransactionsAndRecurringSection({
           </FormField>
 
           <FormField id="tx-amount" label="Valor (R$)">
-            <input
+            <MoneyInput
               id="tx-amount"
-              type="text"
-              inputMode="decimal"
-              placeholder="Ex: 150,00"
               value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm tabular-nums dark:border-slate-700 dark:bg-slate-950"
+              onChange={setAmount}
+              placeholder="Ex: 150,00"
             />
           </FormField>
 
@@ -241,14 +239,12 @@ export function TransactionsAndRecurringSection({
             />
           </FormField>
           <FormField id="rec-amount" label="Valor mensal (R$)">
-            <input
+            <MoneyInput
               id="rec-amount"
-              type="text"
-              inputMode="decimal"
-              placeholder="Ex: 1800,00"
               value={recAmount}
-              onChange={(e) => setRecAmount(e.target.value)}
-              className="min-h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs tabular-nums dark:border-slate-700 dark:bg-slate-950"
+              onChange={setRecAmount}
+              placeholder="Ex: 1800,00"
+              inputClassName="min-h-10 text-xs"
             />
           </FormField>
           <FormField id="rec-due-day" label="Dia vencimento">

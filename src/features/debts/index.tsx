@@ -1,6 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { CheckCircle2, CreditCard, Plus, Scale, Trash2 } from 'lucide-react';
 import { FormField } from '@/components/ui/FormField';
+import { MoneyInput } from '@/components/ui/MoneyInput';
 import { formatBRL, parseCurrencyToCents } from '@/domain/money';
 import type { DebtType } from '@/domain/types';
 import { useFinanceOverview } from '@/hooks/useFinanceData';
@@ -213,25 +214,19 @@ export function DebtsPage() {
             </select>
           </FormField>
           <FormField id="debt-remaining" label="Saldo devedor (R$)">
-            <input
+            <MoneyInput
               id="debt-remaining"
-              type="text"
-              inputMode="decimal"
-              placeholder="Ex: 4500,00"
               value={remaining}
-              onChange={(e) => setRemaining(e.target.value)}
-              className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm tabular-nums dark:border-slate-700 dark:bg-slate-950"
+              onChange={setRemaining}
+              placeholder="Ex: 4500,00"
             />
           </FormField>
           <FormField id="debt-installment" label="Parcela mensal (R$)">
-            <input
+            <MoneyInput
               id="debt-installment"
-              type="text"
-              inputMode="decimal"
-              placeholder="Ex: 450,00"
               value={monthlyInstallment}
-              onChange={(e) => setMonthlyInstallment(e.target.value)}
-              className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm tabular-nums dark:border-slate-700 dark:bg-slate-950"
+              onChange={setMonthlyInstallment}
+              placeholder="Ex: 450,00"
             />
           </FormField>
           <FormField id="debt-interest" label="Juros % ao mês">

@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { FormField } from '@/components/ui/FormField';
 import { Select } from '@/components/ui/Select';
+import { formatIsoDateBR } from '@/domain/dates';
 import { formatBRL } from '@/domain/money';
 import {
   decodeOfxBuffer,
@@ -294,7 +295,7 @@ export function OfxImportPage() {
                           {item.description}
                         </p>
                         <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
-                          <span>{item.date}</span>
+                          <span>{formatIsoDateBR(item.date)}</span>
                           {item.isDuplicate && (
                             <span className="rounded-full bg-slate-200 px-2 py-0.5 font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                               Duplicada ({item.duplicateReason})
@@ -369,7 +370,7 @@ export function OfxImportPage() {
                   <p className="font-semibold text-slate-800 dark:text-slate-100">{b.fileName}</p>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
                     {b.importedCount} importados • {b.duplicateCount} duplicados •{' '}
-                    {b.importedAt.slice(0, 10)}
+                    {formatIsoDateBR(b.importedAt)}
                   </p>
                 </div>
                 <button

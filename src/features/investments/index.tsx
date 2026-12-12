@@ -14,8 +14,9 @@ import {
   Trash2,
   TrendingUp,
 } from 'lucide-react';
+import { MoneyInput } from '@/components/ui/MoneyInput';
 import { projectGoal } from '@/domain/goals';
-import { formatBRL, parseCurrencyToCents } from '@/domain/money';
+import { formatBRL, formatCentsToInput, parseCurrencyToCents } from '@/domain/money';
 import type { GoalCategory } from '@/domain/types';
 import { useFinanceOverview } from '@/hooks/useFinanceData';
 import { contributeToGoal, createGoal, deleteGoal } from '@/services/goalService';
@@ -60,11 +61,11 @@ export function InvestmentsPage() {
   const goals = overview.goals;
 
   const [name, setName] = useState('');
-  const [icon, setIcon] = useState<IconKey>('music');
+  const [icon, setIcon] = useState<IconKey>('plane');
   const [color, setColor] = useState('#8b5cf6');
   const [category, setCategory] = useState<GoalCategory>('purchase');
   const [targetAmount, setTargetAmount] = useState('');
-  const [currentAmount, setCurrentAmount] = useState('0,00');
+  const [currentAmount, setCurrentAmount] = useState('');
   const [monthlyContribution, setMonthlyContribution] = useState('');
   const [annualYield, setAnnualYield] = useState('');
   const [piggyBankId, setPiggyBankId] = useState('');
@@ -77,7 +78,7 @@ export function InvestmentsPage() {
     setPiggyBankId(nextId);
     const pb = piggyBanks.find((p) => p.id === nextId);
     if (pb) {
-      setCurrentAmount((pb.balanceCents / 100).toFixed(2).replace('.', ','));
+      setCurrentAmount(formatCentsToInput(pb.balanceCents));
     }
   }
 
@@ -146,7 +147,7 @@ export function InvestmentsPage() {
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <input
             type="text"
-            placeholder="Objetivo (ex: Pedaleira Guitarra)"
+            placeholder="Objetivo (ex: Fazer viagem, Trocar de celular)"
             value={name}
             onChange={(e) => setName(e.target.value)}
             className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm dark:border-slate-700 dark:bg-slate-950"
@@ -182,31 +183,22 @@ export function InvestmentsPage() {
             })}
           </select>
 
-          <input
-            type="text"
-            inputMode="decimal"
-            placeholder="Valor da meta (ex: 2000,00)"
+          <MoneyInput
             value={targetAmount}
-            onChange={(e) => setTargetAmount(e.target.value)}
-            className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm tabular-nums dark:border-slate-700 dark:bg-slate-950"
+            onChange={setTargetAmount}
+            placeholder="Valor da meta (ex: 2000,00)"
           />
 
-          <input
-            type="text"
-            inputMode="decimal"
-            placeholder="Já tenho (ex: 500,00)"
+          <MoneyInput
             value={currentAmount}
-            onChange={(e) => setCurrentAmount(e.target.value)}
-            className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm tabular-nums dark:border-slate-700 dark:bg-slate-950"
+            onChange={setCurrentAmount}
+            placeholder="Já tenho (ex: 500,00)"
           />
 
-          <input
-            type="text"
-            inputMode="decimal"
-            placeholder="Aporte mensal (ex: 150,00)"
+          <MoneyInput
             value={monthlyContribution}
-            onChange={(e) => setMonthlyContribution(e.target.value)}
-            className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm tabular-nums dark:border-slate-700 dark:bg-slate-950"
+            onChange={setMonthlyContribution}
+            placeholder="Aporte mensal (ex: 150,00)"
           />
         </div>
 
@@ -278,8 +270,8 @@ export function InvestmentsPage() {
       {/* Cards de Metas */}
       {goals.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900/40 dark:text-slate-400">
-          Nenhuma meta criada ainda. Que tal testar cadastrando uma <strong>Pedaleira</strong> de R$
-          2.000 com R$ 500 guardados e R$ 150/mês?
+          Nenhuma meta criada ainda. Que tal testar cadastrando <strong>Fazer uma viagem</strong> ou{' '}
+          <strong>Trocar de celular</strong> com meta de R$ 2.000, R$ 500 guardados e R$ 150/mês?
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">

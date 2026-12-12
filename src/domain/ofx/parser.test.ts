@@ -123,6 +123,35 @@ describe('OFX Parser & Reconciliation (spec 02)', () => {
     });
   });
 
+  it('classifies "Pagamento recebido" on credit card statements as invoice_payment (not income)', () => {
+    const nubankCardOfx = `
+      <OFX>
+        <CREDITCARDMSGSRSV1>
+          <CCSTMTTRNRS>
+            <CCSTMTRS>
+              <BANKTRANLIST>
+                <STMTTRN>
+                  <TRNTYPE>CREDIT</TRNTYPE>
+                  <DTPOSTED>20261210</DTPOSTED>
+                  <TRNAMT>2476.86</TRNAMT>
+                  <FITID>PAY-001</FITID>
+                  <MEMO>Pagamento recebido</MEMO>
+                </STMTTRN>
+              </BANKTRANLIST>
+            </CCSTMTRS>
+          </CCSTMTTRNRS>
+        </CREDITCARDMSGSRSV1>
+      </OFX>
+    `;
+    const doc = parseOfxText(nubankCardOfx);
+    expect(doc.targetType).toBe('credit_card');
+    expect(doc.transactions[0]).toMatchObject({
+      amountCents: 247686,
+      suggestedType: 'invoice_payment',
+      description: 'Pagamento recebido',
+    });
+  });
+
   it('guarantees idempotent reimport via FITID and applies recurring rules', () => {
     const doc = parseOfxText(SAMPLE_SGML_BR);
     const rules: CategorizationRule[] = [

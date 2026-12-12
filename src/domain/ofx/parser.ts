@@ -92,9 +92,17 @@ function detectInstallments(description: string): {
   return {};
 }
 
-function inferTransactionType(signedAmountCents: number, description: string, rawType: string): TransactionType {
+function inferTransactionType(
+  signedAmountCents: number,
+  description: string,
+  rawType: string,
+  isCreditCard: boolean
+): TransactionType {
   const upper = description.toUpperCase();
-  if (/PAGAMENTO\s*(DE\s*)?FATURA|PAGTO\s*CARTAO|PGTO\s*CARTAO/.test(upper)) {
+  if (
+    /PAGAMENTO\s*(DE\s*)?FATURA|PAGTO\s*CARTAO|PGTO\s*CARTAO/.test(upper) ||
+    (isCreditCard && /PAGAMENTO\s+RECEBIDO/.test(upper))
+  ) {
     return 'invoice_payment';
   }
   if (rawType.toUpperCase() === 'XFER' || /TRANSF(ERENCIA)?\s*(ENTRE|PROPRIA)/.test(upper)) {
@@ -175,7 +183,12 @@ export function parseOfxText(ofxText: string): ParsedOfxDocument {
     }
 
     const { installmentNumber, totalInstallments } = detectInstallments(description);
-    const suggestedType = inferTransactionType(signedAmountCents, description, rawType);
+    const suggestedType = inferTransactionType(
+      signedAmountCents,
+      description,
+      rawType,
+      isCreditCard
+    );
 
     transactions.push({
       fitId,

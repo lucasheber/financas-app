@@ -14,6 +14,7 @@ import {
   Trash2,
   TrendingUp,
 } from 'lucide-react';
+import { FormField } from '@/components/ui/FormField';
 import { MoneyInput } from '@/components/ui/MoneyInput';
 import { Select } from '@/components/ui/Select';
 import { projectGoal } from '@/domain/goals';
@@ -146,59 +147,77 @@ export function InvestmentsPage() {
         </h2>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          <input
-            type="text"
-            placeholder="Objetivo (ex: Fazer viagem, Trocar de celular)"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm dark:border-slate-700 dark:bg-slate-950"
-          />
+          <FormField id="goal-name" label="Nome do objetivo">
+            <input
+              id="goal-name"
+              type="text"
+              placeholder="Ex: Fazer viagem, Trocar de celular"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm dark:border-slate-700 dark:bg-slate-950"
+            />
+          </FormField>
 
-          <Select
-            value={category}
-            onChange={(e) => setCategory(e.target.value as GoalCategory)}
-          >
-            <option value="purchase">Compra / Equipamento</option>
-            <option value="emergency_fund">Reserva de Emergência</option>
-            <option value="travel">Viagem</option>
-            <option value="investment">Investimento</option>
-            <option value="retirement">Aposentadoria</option>
-            <option value="custom">Outro</option>
-          </Select>
+          <FormField id="goal-category" label="Categoria">
+            <Select
+              id="goal-category"
+              value={category}
+              onChange={(e) => setCategory(e.target.value as GoalCategory)}
+            >
+              <option value="purchase">Compra / Equipamento</option>
+              <option value="emergency_fund">Reserva de Emergência</option>
+              <option value="travel">Viagem</option>
+              <option value="investment">Investimento</option>
+              <option value="retirement">Aposentadoria</option>
+              <option value="custom">Outro</option>
+            </Select>
+          </FormField>
 
-          <Select
-            value={piggyBankId}
-            onChange={(e) => handleSelectPiggyBank(e.target.value)}
-          >
-            <option value="">Vincular Caixinha (opcional)...</option>
-            {piggyBanks.map((pb) => {
-              const acc = accounts.find((a) => a.id === pb.accountId);
-              return (
-                <option key={pb.id} value={pb.id}>
-                  {acc ? `${acc.name} • ` : ''}
-                  {pb.name} ({formatBRL(pb.balanceCents)})
-                </option>
-              );
-            })}
-          </Select>
+          <FormField id="goal-piggy-bank" label="Caixinha vinculada (opcional)">
+            <Select
+              id="goal-piggy-bank"
+              value={piggyBankId}
+              onChange={(e) => handleSelectPiggyBank(e.target.value)}
+            >
+              <option value="">Sem vínculo...</option>
+              {piggyBanks.map((pb) => {
+                const acc = accounts.find((a) => a.id === pb.accountId);
+                return (
+                  <option key={pb.id} value={pb.id}>
+                    {acc ? `${acc.name} • ` : ''}
+                    {pb.name} ({formatBRL(pb.balanceCents)})
+                  </option>
+                );
+              })}
+            </Select>
+          </FormField>
 
-          <MoneyInput
-            value={targetAmount}
-            onChange={setTargetAmount}
-            placeholder="Valor da meta (ex: 2000,00)"
-          />
+          <FormField id="goal-target" label="Valor da meta (R$)">
+            <MoneyInput
+              id="goal-target"
+              value={targetAmount}
+              onChange={setTargetAmount}
+              placeholder="Ex: 2000,00"
+            />
+          </FormField>
 
-          <MoneyInput
-            value={currentAmount}
-            onChange={setCurrentAmount}
-            placeholder="Já tenho (ex: 500,00)"
-          />
+          <FormField id="goal-current" label="Valor já acumulado (R$)">
+            <MoneyInput
+              id="goal-current"
+              value={currentAmount}
+              onChange={setCurrentAmount}
+              placeholder="Ex: 500,00"
+            />
+          </FormField>
 
-          <MoneyInput
-            value={monthlyContribution}
-            onChange={setMonthlyContribution}
-            placeholder="Aporte mensal (ex: 150,00)"
-          />
+          <FormField id="goal-monthly" label="Aporte mensal (R$)">
+            <MoneyInput
+              id="goal-monthly"
+              value={monthlyContribution}
+              onChange={setMonthlyContribution}
+              placeholder="Ex: 150,00"
+            />
+          </FormField>
         </div>
 
         {/* Ícone, Cor e Rendimento opcional */}

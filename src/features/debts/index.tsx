@@ -1,5 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { CheckCircle2, CreditCard, Plus, Scale, Trash2 } from 'lucide-react';
+import { FormField } from '@/components/ui/FormField';
 import { MoneyInput } from '@/components/ui/MoneyInput';
 import { Select } from '@/components/ui/Select';
 import { formatIsoDateBR, formatReferenceMonthBR } from '@/domain/dates';
@@ -182,65 +183,89 @@ export function DebtsPage() {
           Cadastrar Empréstimo / Financiamento / Dívida
         </h2>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <input
-            type="text"
-            placeholder="Nome (ex: Financiamento Moto)"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm dark:border-slate-700 dark:bg-slate-950"
-          />
-          <input
-            type="text"
-            placeholder="Credor (ex: Banco Inter)"
-            value={creditor}
-            onChange={(e) => setCreditor(e.target.value)}
-            className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm dark:border-slate-700 dark:bg-slate-950"
-          />
-          <Select
-            value={type}
-            onChange={(e) => setType(e.target.value as DebtType)}
-          >
-            {DEBT_TYPES.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </Select>
-          <MoneyInput
-            value={remaining}
-            onChange={setRemaining}
-            placeholder="Saldo devedor (ex: 4500,00)"
-          />
-          <MoneyInput
-            value={monthlyInstallment}
-            onChange={setMonthlyInstallment}
-            placeholder="Parcela mensal (ex: 450,00)"
-          />
-          <input
-            type="text"
-            inputMode="decimal"
-            placeholder="Juros % ao mês (ex: 2,5)"
-            value={interestPercent}
-            onChange={(e) => setInterestPercent(e.target.value)}
-            className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm tabular-nums dark:border-slate-700 dark:bg-slate-950"
-          />
-          <input
-            type="number"
-            min={1}
-            placeholder="Total parcelas"
-            value={totalInstallments}
-            onChange={(e) => setTotalInstallments(e.target.value)}
-            className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm dark:border-slate-700 dark:bg-slate-950"
-          />
-          <input
-            type="number"
-            min={1}
-            max={31}
-            placeholder="Dia venc."
-            value={dueDay}
-            onChange={(e) => setDueDay(e.target.value)}
-            className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm dark:border-slate-700 dark:bg-slate-950"
-          />
+          <FormField id="debt-name" label="Nome da dívida">
+            <input
+              id="debt-name"
+              type="text"
+              placeholder="Ex: Financiamento Moto"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm dark:border-slate-700 dark:bg-slate-950"
+            />
+          </FormField>
+          <FormField id="debt-creditor" label="Credor">
+            <input
+              id="debt-creditor"
+              type="text"
+              placeholder="Ex: Banco Inter"
+              value={creditor}
+              onChange={(e) => setCreditor(e.target.value)}
+              className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm dark:border-slate-700 dark:bg-slate-950"
+            />
+          </FormField>
+          <FormField id="debt-type" label="Tipo">
+            <Select
+              id="debt-type"
+              value={type}
+              onChange={(e) => setType(e.target.value as DebtType)}
+            >
+              {DEBT_TYPES.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </Select>
+          </FormField>
+          <FormField id="debt-remaining" label="Saldo devedor (R$)">
+            <MoneyInput
+              id="debt-remaining"
+              value={remaining}
+              onChange={setRemaining}
+              placeholder="Ex: 4500,00"
+            />
+          </FormField>
+          <FormField id="debt-installment" label="Parcela mensal (R$)">
+            <MoneyInput
+              id="debt-installment"
+              value={monthlyInstallment}
+              onChange={setMonthlyInstallment}
+              placeholder="Ex: 450,00"
+            />
+          </FormField>
+          <FormField id="debt-interest" label="Juros % ao mês">
+            <input
+              id="debt-interest"
+              type="text"
+              inputMode="decimal"
+              placeholder="Ex: 2,5"
+              value={interestPercent}
+              onChange={(e) => setInterestPercent(e.target.value)}
+              className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm tabular-nums dark:border-slate-700 dark:bg-slate-950"
+            />
+          </FormField>
+          <FormField id="debt-total-installments" label="Total de parcelas">
+            <input
+              id="debt-total-installments"
+              type="number"
+              min={1}
+              placeholder="Ex: 12"
+              value={totalInstallments}
+              onChange={(e) => setTotalInstallments(e.target.value)}
+              className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm dark:border-slate-700 dark:bg-slate-950"
+            />
+          </FormField>
+          <FormField id="debt-due-day" label="Dia de vencimento">
+            <input
+              id="debt-due-day"
+              type="number"
+              min={1}
+              max={31}
+              placeholder="Ex: 15"
+              value={dueDay}
+              onChange={(e) => setDueDay(e.target.value)}
+              className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm dark:border-slate-700 dark:bg-slate-950"
+            />
+          </FormField>
         </div>
         <div className="mt-4 flex justify-end">
           <button

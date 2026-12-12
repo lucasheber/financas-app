@@ -10,6 +10,7 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
+import { FormField } from '@/components/ui/FormField';
 import { MoneyInput } from '@/components/ui/MoneyInput';
 import { Select } from '@/components/ui/Select';
 import {
@@ -136,36 +137,48 @@ export function AccountsSection({ accounts, piggyBanks, transactions }: Props) {
       >
         <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">Nova Conta</h2>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <input
-            type="text"
-            placeholder="Nome (ex: Nubank)"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-900 outline-none focus:border-violet-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-          />
-          <input
-            type="text"
-            placeholder="Instituição (opcional)"
-            value={institution}
-            onChange={(e) => setInstitution(e.target.value)}
-            className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-900 outline-none focus:border-violet-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-          />
-          <Select
-            value={type}
-            onChange={(e) => setType(e.target.value as AccountType)}
-          >
-            {ACCOUNT_TYPES.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </Select>
-          <MoneyInput
-            value={initialBalance}
-            onChange={setInitialBalance}
-            allowNegative
-            placeholder="Saldo inicial (ex: 1500,00)"
-          />
+          <FormField id="account-name" label="Nome da conta">
+            <input
+              id="account-name"
+              type="text"
+              placeholder="Ex: Nubank"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-900 outline-none focus:border-violet-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+            />
+          </FormField>
+          <FormField id="account-institution" label="Instituição (opcional)">
+            <input
+              id="account-institution"
+              type="text"
+              placeholder="Ex: Nu Pagamentos"
+              value={institution}
+              onChange={(e) => setInstitution(e.target.value)}
+              className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-900 outline-none focus:border-violet-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+            />
+          </FormField>
+          <FormField id="account-type" label="Tipo de conta">
+            <Select
+              id="account-type"
+              value={type}
+              onChange={(e) => setType(e.target.value as AccountType)}
+            >
+              {ACCOUNT_TYPES.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </Select>
+          </FormField>
+          <FormField id="account-initial-balance" label="Saldo inicial (R$)">
+            <MoneyInput
+              id="account-initial-balance"
+              value={initialBalance}
+              onChange={setInitialBalance}
+              allowNegative
+              placeholder="Ex: 1500,00"
+            />
+          </FormField>
         </div>
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
@@ -323,28 +336,37 @@ export function AccountsSection({ accounts, piggyBanks, transactions }: Props) {
                 {piggyAccountId === acc.id && (
                   <form
                     onSubmit={(e) => handleAddPiggy(e, acc.id)}
-                    className="mt-4 grid gap-2 rounded-xl border border-violet-200 bg-violet-50/50 p-3 dark:border-violet-500/25 dark:bg-violet-500/10 sm:grid-cols-4"
+                    className="mt-4 grid items-end gap-2 rounded-xl border border-violet-200 bg-violet-50/50 p-3 dark:border-violet-500/25 dark:bg-violet-500/10 sm:grid-cols-4"
                   >
-                    <input
-                      type="text"
-                      placeholder="Nome (ex: Fazer viagem, Trocar de celular)"
-                      value={piggyName}
-                      onChange={(e) => setPiggyName(e.target.value)}
-                      className="min-h-10 rounded-lg border border-slate-200 bg-white px-3 text-xs dark:border-slate-700 dark:bg-slate-950"
-                    />
-                    <MoneyInput
-                      value={piggyBalance}
-                      onChange={setPiggyBalance}
-                      placeholder="Saldo atual (ex: 500,00)"
-                      inputClassName="min-h-10 rounded-lg bg-white text-xs"
-                    />
-                    <input
-                      type="text"
-                      placeholder="Rendimento (ex: 100% CDI)"
-                      value={piggyYield}
-                      onChange={(e) => setPiggyYield(e.target.value)}
-                      className="min-h-10 rounded-lg border border-slate-200 bg-white px-3 text-xs dark:border-slate-700 dark:bg-slate-950"
-                    />
+                    <FormField id={`piggy-name-${acc.id}`} label="Nome da caixinha">
+                      <input
+                        id={`piggy-name-${acc.id}`}
+                        type="text"
+                        placeholder="Ex: Fazer viagem, Trocar de celular"
+                        value={piggyName}
+                        onChange={(e) => setPiggyName(e.target.value)}
+                        className="min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs dark:border-slate-700 dark:bg-slate-950"
+                      />
+                    </FormField>
+                    <FormField id={`piggy-balance-${acc.id}`} label="Saldo atual (R$)">
+                      <MoneyInput
+                        id={`piggy-balance-${acc.id}`}
+                        value={piggyBalance}
+                        onChange={setPiggyBalance}
+                        placeholder="Ex: 500,00"
+                        inputClassName="min-h-10 rounded-lg bg-white text-xs"
+                      />
+                    </FormField>
+                    <FormField id={`piggy-yield-${acc.id}`} label="Rendimento">
+                      <input
+                        id={`piggy-yield-${acc.id}`}
+                        type="text"
+                        placeholder="Ex: 100% CDI"
+                        value={piggyYield}
+                        onChange={(e) => setPiggyYield(e.target.value)}
+                        className="min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs dark:border-slate-700 dark:bg-slate-950"
+                      />
+                    </FormField>
                     <button
                       type="submit"
                       className="min-h-10 rounded-lg bg-violet-600 px-3 text-xs font-semibold text-white hover:bg-violet-500"
